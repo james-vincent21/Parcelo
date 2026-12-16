@@ -13,6 +13,7 @@ with every step visible from booking to the doorstep.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0d1933?logo=tailwindcss&logoColor=38bdf8)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.9-e31837?logo=nodedotjs&logoColor=white)
 
+[Showcase](#-showcase) ·
 [Quick start](#-quick-start) ·
 [The platform](#-the-platform) ·
 [How a delivery works](#-how-a-delivery-works) ·
@@ -25,6 +26,71 @@ with every step visible from booking to the doorstep.
 <img src="frontend/docs/home.jpg" alt="Parcelo home page" width="100%" />
 
 </div>
+
+---
+
+## ✨ Showcase
+
+<table>
+<tr><td>
+
+#### 🛵 Your delivery, made simple
+
+Standard, fast and on-demand delivery, each with its own Express, Standard or
+On-Demand plan.
+
+<img src="frontend/docs/showcase-services.jpg" alt="Delivery services section" width="100%" />
+
+</td></tr>
+<tr><td>
+
+#### 📍 Ship & Track
+
+Book online, the nearest rider is assigned, and the parcel is followed from
+collection to the doorstep, with the rider's details and in-app chat.
+
+<img src="frontend/docs/showcase-ship-track.jpg" alt="Ship and Track section" width="100%" />
+
+</td></tr>
+<tr><td>
+
+#### 🏢 Parcelo for Business
+
+Connect a Shopify, WooCommerce, WordPress, Magento or Wix store (or a custom app)
+to book couriers automatically, show live rates at checkout and send tracking links.
+
+<img src="frontend/docs/showcase-business.jpg" alt="Parcelo for Business API section" width="100%" />
+
+</td></tr>
+<tr><td>
+
+#### 📱 Mobile apps for Android & iOS
+
+Animated iPhone and Pixel previews with live tracking, rider chat and
+coming-soon App Store and Google Play badges.
+
+<img src="frontend/docs/showcase-mobile-apps.jpg" alt="Mobile apps section" width="100%" />
+
+</td></tr>
+<tr><td>
+
+#### 🔐 Log in / Sign up
+
+Continue with Google, Apple or email, beside live delivery updates.
+
+<img src="frontend/docs/showcase-login.jpg" alt="Log in page" width="100%" />
+
+</td></tr>
+<tr><td>
+
+#### 🧭 Footer
+
+Quick tracking and links to every part of the site, on every page.
+
+<img src="frontend/docs/showcase-footer.jpg" alt="Site footer" width="100%" />
+
+</td></tr>
+</table>
 
 ---
 
@@ -183,24 +249,11 @@ flowchart TB
 This repository holds the Parcelo web app: the public site, tracking and
 account access.
 
-<table>
-<tr>
-<td width="50%"><img src="frontend/docs/ship-and-track.jpg" alt="Ship & Track page" /></td>
-<td width="50%"><img src="frontend/docs/login.jpg" alt="Log in and sign up" /></td>
-</tr>
-<tr>
-<td align="center"><sub><b>Ship & Track</b>: live tracking preview</sub></td>
-<td align="center"><sub><b>Log in / Sign up</b>: Google, Apple or email</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="frontend/docs/mobile-apps.jpg" alt="Mobile apps section" /></td>
-<td width="50%" align="center"><img src="frontend/docs/home-mobile.jpg" alt="Home page on a phone" width="45%" /></td>
-</tr>
-<tr>
-<td align="center"><sub><b>Mobile apps</b>: iOS and Android</sub></td>
-<td align="center"><sub><b>Fully responsive</b>: phone to desktop</sub></td>
-</tr>
-</table>
+<p align="center">
+<img src="frontend/docs/home-mobile.jpg" alt="Home page on a phone" width="300" />
+<br />
+<sub><b>Fully responsive</b>: phone to desktop</sub>
+</p>
 
 ### Pages
 
