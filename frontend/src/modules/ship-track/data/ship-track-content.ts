@@ -14,7 +14,7 @@ import { routes } from "@/config/routes";
 
 /**
  * Copy for Ship & Track: the home page highlight and the /ship-and-track page.
- * Tracking matches the MVP: status updates, the rider's name and phone, and
+ * Tracking shows status updates, the rider's name and phone, and
  * chat with the rider (no live map).
  */
 

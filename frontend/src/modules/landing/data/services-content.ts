@@ -29,12 +29,12 @@ export const serviceFeatures: readonly ServiceFeature[] = [
     imageAlt: "A courier handing a parcel to a customer at her door",
     title: "Fast delivery",
     description:
-      "Get urgent customer orders delivered on the same day or next day. Fast, point-to-point dispatch designed to help your MVP satisfy customers from day one.",
+      "Get urgent customer orders delivered on the same day or next day. Fast, point-to-point dispatch designed to keep your customers happy from day one.",
   },
   {
     image: "/services/easy.png",
     imageAlt: "A courier carrying boxes from a shop to a van",
-    title: "Easy MVP shipping",
+    title: "Easy business shipping",
     description:
       "No complex contracts or heavy logistics setup needed. Simply book, hand over your packages, and let us handle your everyday customer fulfillment.",
   },
@@ -62,14 +62,14 @@ export const servicePlans: readonly ServicePlan[] = [
     tier: "standard",
     name: "Standard",
     description:
-      "Everyday delivery built for new businesses. Cost-effective, reliable standard shipping to keep your MVP operational costs low while delighting customers.",
+      "Everyday delivery built for new businesses. Cost-effective, reliable standard shipping to keep your running costs low while delighting customers.",
     href: routes.rates,
   },
   {
     tier: "onDemand",
     name: "On-Demand",
     description:
-      "Flexible delivery on your own schedule. Book couriers as you need them without upfront commitments, perfect for testing and launching your MVP.",
+      "Flexible delivery on your own schedule. Book couriers as you need them without upfront commitments, perfect for growing at your own pace.",
     href: routes.rates,
   },
 ];
