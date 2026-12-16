@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/brand/parcelo-mark.png" alt="Parcelo" width="96" />
-
-# Parcelo <sup>UK</sup>
+<img src="frontend/docs/parcelo-logo.png" alt="Parcelo UK" width="100%" />
 
 **Delivering across the UK.**
 
