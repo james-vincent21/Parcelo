@@ -1,0 +1,608 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components use these names (bg-navy-900, text-brand-600 ...),
+ * never raw hex values, so a rebrand is a change in this one block.
+ */
+@theme {
+  /*
+   * Brand palette (from the brand guide). Use these names when you mean the
+   * exact brand colour; use the scales below for tints, shades and states.
+   */
+  --color-navy: #102c5b;
+  --color-royal: #174a8b;
+  --color-british-red: #e31837;
+  --color-cool-grey: #f3f5f9;
+  --color-white: #ffffff;
+
+  /* Navy scale: 900 = Navy, 700 = Royal Blue, 50 = Cool Grey */
+  --color-navy-50: var(--color-cool-grey);
+  --color-navy-100: #e2e9f4;
+  --color-navy-200: #c8d5ea;
+  --color-navy-300: #9db6db;
+  --color-navy-400: #7095c9;
+  --color-navy-500: #4776b6;
+  --color-navy-600: #2a5fa3;
+  --color-navy-700: var(--color-royal);
+  --color-navy-800: #143b73;
+  --color-navy-900: var(--color-navy);
+  --color-navy-950: #0a1d3e;
+
+  /* Red scale: 600 = British Red */
+  --color-brand-50: #fef2f4;
+  --color-brand-100: #fde2e6;
+  --color-brand-200: #fbc5cd;
+  --color-brand-300: #f797a5;
+  --color-brand-400: #ef5a71;
+  --color-brand-500: #e8304d;
+  --color-brand-600: var(--color-british-red);
+  --color-brand-700: #bf1230;
+  --color-brand-800: #9b1029;
+  --color-brand-900: #7e1126;
+
+  /*
+   * Service tiers (Parcelo Express / Standard / On-Demand). Accent colours
+   * from the services design, used for each tier's rule and button.
+   */
+  --color-tier-express: var(--color-british-red);
+  --color-tier-standard: #e0a12d;
+  --color-tier-on-demand: #0d697f;
+
+  /* Deepest navy, for dark sections (matches the business illustration). */
+  --color-night: #0d1933;
+
+  --shadow-card: 0 18px 50px -20px rgb(16 44 91 / 0.22), 0 2px 6px -2px rgb(16 44 91 / 0.06);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /*
+   * Hero entrance. No delays here: a var(--intro) inside a theme variable is
+   * resolved on :root, where --intro is unset, so it would always be 0s.
+   * Components set delays inline with introDelay() (modules/landing/lib/motion),
+   * which resolves --intro on the element itself.
+   */
+  /* Courier: a gentler ease than expo, which would spend most of it in 300ms. */
+  --animate-rise: rise 1.8s var(--ease-out-quart) both;
+  --animate-fade-up: fade-up 0.9s var(--ease-out-expo) both;
+  /* No fill-mode, so it can't override the rise before it starts. */
+  --animate-float: float 7s ease-in-out infinite;
+
+  /*
+   * Headline: a delivery truck drives along each line and the text appears
+   * behind it. The wipe and the drive share duration and easing, so the
+   * truck's tail stays on the reveal edge the whole way.
+   */
+  --animate-title-wipe: title-wipe 1.1s var(--ease-in-out-quart) both;
+  --animate-truck-drive: truck-drive 1.1s var(--ease-in-out-quart) both;
+  --animate-truck-exit: truck-exit 0.45s ease-in forwards;
+  /* Paragraph: each word rises out of its own clipped line. */
+  --animate-word-rise: word-rise 0.7s var(--ease-out-expo) both;
+
+  @keyframes title-wipe {
+    /* Negative top/bottom insets so ascenders and descenders aren't clipped. */
+    from {
+      clip-path: inset(-25% 100% -35% 0);
+    }
+    to {
+      clip-path: inset(-25% 0 -35% 0);
+    }
+  }
+
+  @keyframes truck-drive {
+    from {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    8% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes truck-exit {
+    to {
+      opacity: 0;
+      transform: translateX(70%);
+    }
+  }
+
+  @keyframes word-rise {
+    from {
+      opacity: 0;
+      transform: translateY(105%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /*
+   * Delivery journey (Received → In transit → Delivered), one 6s loop:
+   *   0–12% wait at Received · 12–42% drive · 42–56% stop at In transit
+   *   56–86% drive · 86–94% stop at Delivered · 94–100% fade and restart
+   * Progress line, truck and stage lights share these stops, so keep the
+   * percentages in step if you change one.
+   */
+  --animate-journey-progress: journey-progress 6s var(--ease-in-out-quart) infinite;
+  --animate-journey-truck: journey-truck 6s var(--ease-in-out-quart) infinite;
+  --animate-journey-stop-mid: journey-stop-mid 6s linear infinite;
+  --animate-journey-stop-end: journey-stop-end 6s linear infinite;
+
+  @keyframes journey-progress {
+    0%,
+    12% {
+      transform: scaleX(0);
+    }
+    42%,
+    56% {
+      transform: scaleX(0.5);
+    }
+    86%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes journey-truck {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    6%,
+    12% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    42%,
+    56% {
+      opacity: 1;
+      transform: translateX(50%);
+    }
+    86%,
+    94% {
+      opacity: 1;
+      transform: translateX(100%);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  /* A stop lights up (with a small pop) when the truck reaches it. */
+  @keyframes journey-stop-mid {
+    0%,
+    41% {
+      background-color: var(--color-white);
+      border-color: var(--color-navy-200);
+      color: var(--color-navy-300);
+      transform: scale(1);
+    }
+    44% {
+      background-color: var(--color-brand-600);
+      border-color: var(--color-brand-600);
+      color: var(--color-white);
+      transform: scale(1.18);
+    }
+    48%,
+    97% {
+      background-color: var(--color-brand-600);
+      border-color: var(--color-brand-600);
+      color: var(--color-white);
+      transform: scale(1);
+    }
+    100% {
+      background-color: var(--color-white);
+      border-color: var(--color-navy-200);
+      color: var(--color-navy-300);
+      transform: scale(1);
+    }
+  }
+
+  @keyframes journey-stop-end {
+    0%,
+    85% {
+      background-color: var(--color-white);
+      border-color: var(--color-navy-200);
+      color: var(--color-navy-300);
+      transform: scale(1);
+    }
+    88% {
+      background-color: var(--color-brand-600);
+      border-color: var(--color-brand-600);
+      color: var(--color-white);
+      transform: scale(1.18);
+    }
+    91%,
+    97% {
+      background-color: var(--color-brand-600);
+      border-color: var(--color-brand-600);
+      color: var(--color-white);
+      transform: scale(1);
+    }
+    100% {
+      background-color: var(--color-white);
+      border-color: var(--color-navy-200);
+      color: var(--color-navy-300);
+      transform: scale(1);
+    }
+  }
+
+  /* Intro splash: logo and slogan rise in, then the whole screen lifts away. */
+  --animate-intro-rise: intro-rise 1.1s var(--ease-out-expo) both;
+  --animate-intro-line: intro-line 0.9s var(--ease-out-expo) 0.55s both;
+  --animate-intro-lift: intro-lift 0.9s var(--ease-in-out-quart) 1.9s forwards;
+
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes intro-line {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Slides up out of view, then leaves the accessibility tree and hit-testing. */
+  @keyframes intro-lift {
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+
+  /* The courier rises from behind the cards, settling into place. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(40%) scale(0.96);
+    }
+    35% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Gentle idle motion once the courier has risen. */
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/* Fonts come from next/font in the root layout, which sets --font-jakarta. */
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-navy-900 antialiased;
+  }
+}
+
+/*
+ * Scroll reveal (components/shared/reveal.tsx). A <Reveal> gets data-revealed
+ * once it scrolls into view; .reveal-* elements on or inside it stay hidden
+ * until then, and play their entrance after --delay (see revealDelay()).
+ * Only applies when JavaScript runs, so nothing stays hidden without it, and
+ * never under reduced motion, where everything simply shows.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :where([data-reveal]:not([data-revealed]), [data-reveal]:not([data-revealed]) *):is(
+    .reveal-up,
+    .reveal-pop,
+    .reveal-grow,
+    .reveal-grow-y,
+    .reveal-word
+  ) {
+    opacity: 0;
+  }
+
+  :where([data-revealed], [data-revealed] *).reveal-up {
+    animation: fade-up 0.9s var(--ease-out-expo) var(--delay, 0ms) both;
+  }
+
+  /* Pops in with a slight overshoot and turn, like a parcel landing. */
+  :where([data-revealed], [data-revealed] *).reveal-pop {
+    animation: reveal-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) both;
+  }
+
+  /* Draws in from the left (a line or rule). */
+  :where([data-revealed], [data-revealed] *).reveal-grow {
+    transform-origin: left;
+    animation: reveal-grow 0.9s var(--ease-in-out-quart) var(--delay, 0ms) both;
+  }
+
+  /* Draws in from the top (a vertical line). */
+  :where([data-revealed], [data-revealed] *).reveal-grow-y {
+    transform-origin: top;
+    animation: reveal-grow-y 1.1s var(--ease-in-out-quart) var(--delay, 0ms) both;
+  }
+
+  /* One word rising out of its clipped line; see the heading markup. */
+  :where([data-revealed], [data-revealed] *).reveal-word {
+    animation: word-rise 0.7s var(--ease-out-expo) var(--delay, 0ms) both;
+  }
+
+  /* A van driving the dashed lane between the service illustrations. */
+  :where([data-revealed], [data-revealed] *).reveal-lane {
+    animation: lane-drive 7s ease-in-out var(--delay, 0ms) infinite both;
+  }
+}
+
+/*
+ * Looping demos (the Ship & Track tracking preview, the app phone mockups): an element with
+ * .track-anim plays the animation named in its --track-anim. Static styles
+ * show one still moment, used under reduced motion. Inside a <Reveal> the
+ * loop waits until it's in view, so it starts from the beginning.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .track-anim {
+    animation: var(--track-anim);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) .track-anim {
+    animation-play-state: paused;
+  }
+}
+
+/* Without the animation (no JS, reduced motion) the lane van isn't shown. */
+.reveal-lane {
+  opacity: 0;
+}
+
+/* The hero's hopping parcel (hop-box.tsx): hop, land with a squash, settle. */
+@keyframes box-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+  12% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  45% {
+    transform: translateY(-8px) rotate(-8deg) scale(0.97, 1.04);
+  }
+  78% {
+    transform: translateY(0) rotate(2deg) scale(1);
+  }
+  86% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+}
+
+@keyframes box-shadow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  45% {
+    opacity: 0.4;
+    transform: scaleX(0.55);
+  }
+}
+
+@keyframes box-speed {
+  0% {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+/* Badge icons (components/shared/badge-icons.tsx) */
+@keyframes pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  40%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pin-ripple {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  32% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes phone-buzz {
+  0%,
+  8%,
+  100% {
+    transform: rotate(0);
+  }
+  2%,
+  6% {
+    transform: rotate(-9deg);
+  }
+  4% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes phone-toast {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes phone-dot {
+  0%,
+  4% {
+    transform: scale(0);
+  }
+  12%,
+  85% {
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+/* A small, quiet entrance: fade in while rising a few pixels. */
+@keyframes soft-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A light sweeping across the store badges now and then. */
+@keyframes badge-shine {
+  0%,
+  55% {
+    transform: translateX(0) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(650%) skewX(-12deg);
+  }
+}
+
+/* A ring spreading out and fading, like a radar ping. */
+@keyframes radar {
+  from {
+    opacity: 0.75;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes reveal-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lane-drive {
+  from {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
