@@ -100,7 +100,7 @@ export async function SiteFooter() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {siteConfig.name}. All rights reserved.
+            © {year} {siteConfig.name}. All rights reserved. Licensed in England and Wales.
           </p>
           <p className="inline-flex items-center gap-2">
             <MapPin className="size-4 text-brand-600" aria-hidden="true" />
