@@ -11,7 +11,7 @@ export async function connectAll() {
 
 export async function resetAll() {
   await prisma.$executeRawUnsafe(
-    `truncate parcelo.parcel_offers, parcelo.riders, parcelo.parcels, parcelo.settings restart identity cascade`,
+    `truncate parcelo.parcel_offers, parcelo.riders, parcelo.parcels, parcelo.api_keys, parcelo.settings restart identity cascade`,
   );
   await Promise.all([
     db.collection("rider_locations").deleteMany({}),

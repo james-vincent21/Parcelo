@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Boxes, ChevronDown, ChevronRight, PackagePlus } from "lucide-react";
 import { toast } from "react-toastify";
 import { SOCKET_EVENTS, type Parcel, type ParcelUpdateEvent } from "@parcelo/shared";
@@ -62,20 +62,31 @@ export function CustomerShipTrack({ me, initialCode }: { me: Me; initialCode?: s
 
   const selected = parcels?.find((p) => p.id === selectedId) ?? null;
 
+  // Phones: the list sits above the detail, so show the parcel that was tapped.
+  const detailRef = useRef<HTMLDivElement>(null);
+  const choose = (id: string) => {
+    setSelectedId(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() =>
+        detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
+  };
+
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {/* Book */}
       <section className="rounded-[1.75rem] bg-white shadow-[0_24px_60px_-34px_rgba(13,25,51,0.3)] ring-1 ring-navy-900/8">
         <button
           type="button"
           onClick={() => setBooking((open) => !open)}
           aria-expanded={booking}
-          className="flex w-full items-center gap-3 p-5 text-left sm:p-6"
+          className="flex w-full items-center gap-3 p-4 text-left sm:p-6"
         >
-          <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
             <PackagePlus className="size-5" aria-hidden="true" />
           </span>
-          <span className="flex-1">
+          <span className="min-w-0 flex-1">
             <span className="block text-lg font-bold text-navy-900">Send a parcel</span>
             <span className="block text-sm text-navy-900/55">
               Same-day, collected by the nearest rider.
@@ -87,7 +98,7 @@ export function CustomerShipTrack({ me, initialCode }: { me: Me; initialCode?: s
           />
         </button>
         {booking && (
-          <div className="border-t border-navy-900/8 p-5 sm:p-6">
+          <div className="border-t border-navy-900/8 p-4 sm:p-6">
             <BookingForm
               defaults={{ name: me.name, phone: me.phone }}
               onBooked={(parcel) => {
@@ -102,8 +113,8 @@ export function CustomerShipTrack({ me, initialCode }: { me: Me; initialCode?: s
       </section>
 
       {/* Parcels */}
-      <section className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-        <div className="rounded-[1.75rem] bg-white p-3 ring-1 ring-navy-900/8 lg:self-start">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="min-w-0 rounded-[1.75rem] bg-white p-3 ring-1 ring-navy-900/8 lg:self-start">
           <h2 className="flex items-center gap-2 px-3 pt-2 pb-3 text-lg font-bold text-navy-900">
             <Boxes className="size-5 text-brand-600" aria-hidden="true" /> Your parcels
           </h2>
@@ -120,12 +131,12 @@ export function CustomerShipTrack({ me, initialCode }: { me: Me; initialCode?: s
               <p className="mt-1 text-sm text-navy-900/55">Book your first delivery above.</p>
             </div>
           ) : (
-            <ul className="grid max-h-[32rem] gap-1 overflow-y-auto">
+            <ul className="grid max-h-[22rem] grid-cols-1 gap-1 overflow-y-auto lg:max-h-[32rem]">
               {parcels.map((parcel) => (
                 <li key={parcel.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedId(parcel.id)}
+                    onClick={() => choose(parcel.id)}
                     aria-current={parcel.id === selectedId}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors",
@@ -153,7 +164,10 @@ export function CustomerShipTrack({ me, initialCode }: { me: Me; initialCode?: s
           )}
         </div>
 
-        <div className="min-w-0 rounded-[1.75rem] bg-white p-5 ring-1 ring-navy-900/8 sm:p-6">
+        <div
+          ref={detailRef}
+          className="min-w-0 scroll-mt-24 rounded-[1.75rem] bg-white p-4 ring-1 ring-navy-900/8 sm:p-6"
+        >
           {selected ? (
             <ParcelDetail key={selected.id} parcel={selected} meId={me.id} onChange={replace} />
           ) : (

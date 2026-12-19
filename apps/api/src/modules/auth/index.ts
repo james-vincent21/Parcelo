@@ -3,6 +3,7 @@ export { auth, revokeUserSessions, type Session } from "./auth";
 export {
   countAuthEvents,
   ensureAuthEventIndexes,
+  isBanned,
   lastLogins,
   listAuthEvents,
   onAuthActivity,

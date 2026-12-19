@@ -87,11 +87,13 @@ export async function dispatchOnce(db: Db = prisma): Promise<{ offered: number; 
   }
 
   // Waiting parcels with no open offer, oldest first (first come, first served).
+  // Sandbox parcels (TEST API credentials) never reach a rider.
   const pending = await db.$queryRaw<PendingParcel[]>`
     select id, tracking_code, customer_id, pickup_lat, pickup_lng, pickup_postcode, drop_postcode,
            parcel_type::text as parcel_type, created_at, no_rider_alert_at
       from parcelo.parcels p
      where status = 'PENDING'
+       and not is_test
        and not exists (select 1 from parcelo.parcel_offers o
                         where o.parcel_id = p.id and o.status = 'PENDING')
      order by created_at

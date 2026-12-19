@@ -5,7 +5,8 @@ import { useEffect, useId, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import type { NavItem } from "@/config/navigation";
 
-import { CountBadge } from "@/components/shared";
+import { CountBadge, SoonBadge } from "@/components/shared";
+import { isComingSoon } from "@/config/routes";
 import { useSession } from "@/lib/auth-client";
 import { useUnread } from "@/lib/unread";
 import { navForRole } from "@/lib/roles";
@@ -101,7 +102,10 @@ export function MobileNav({ items: allItems }: { items: NavItem[] }) {
                   onClick={close}
                   className="group flex items-center justify-between border-b border-navy-900/10 py-4 text-lg font-medium text-navy-900 transition-colors hover:text-brand-600"
                 >
-                  {item.label}
+                  <span className="inline-flex items-center gap-2">
+                    {item.label}
+                    {isComingSoon(item.href) && <SoonBadge long />}
+                  </span>
                   <ArrowRight
                     className="size-4 -translate-x-1 text-brand-600 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100"
                     aria-hidden="true"

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Bike,
+  Code,
   KeyRound,
   LayoutDashboard,
   LoaderCircle,
@@ -21,6 +22,7 @@ import { useTitleBadge } from "@/lib/use-title-badge";
 import { cn } from "@/lib/utils";
 import { useAdminData } from "../lib/use-admin-data";
 import { useSeenCounts } from "../lib/use-seen-counts";
+import { ApiKeysTab } from "./api-keys-tab";
 import { LoginsTab } from "./logins-tab";
 import { OverviewTab } from "./overview-tab";
 import { ParcelsTab } from "./parcels-tab";
@@ -29,7 +31,8 @@ import { RidersTab } from "./riders-tab";
 import { SupportTab } from "./support-tab";
 import { UsersTab } from "./users-tab";
 
-export type Tab = "overview" | "parcels" | "riders" | "users" | "logins" | "pricing" | "support";
+export type Tab =
+  "overview" | "parcels" | "riders" | "users" | "logins" | "pricing" | "api" | "support";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -38,6 +41,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "users", label: "Users", icon: Users },
   { id: "logins", label: "Sign-ins", icon: KeyRound },
   { id: "pricing", label: "Pricing & area", icon: PoundSterling },
+  { id: "api", label: "API", icon: Code },
   { id: "support", label: "Support", icon: LifeBuoy },
 ];
 
@@ -146,6 +150,7 @@ export function AdminDashboard({ me }: { me: Profile }) {
         {tab === "users" && <UsersTab meId={me.id} />}
         {tab === "logins" && <LoginsTab />}
         {tab === "pricing" && <PricingTab />}
+        {tab === "api" && <ApiKeysTab />}
         {tab === "support" && <SupportTab />}
       </div>
     </div>

@@ -52,7 +52,8 @@ export const ModelName = {
   Rider: 'Rider',
   Parcel: 'Parcel',
   ParcelOffer: 'ParcelOffer',
-  Setting: 'Setting'
+  Setting: 'Setting',
+  ApiKey: 'ApiKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -121,7 +122,10 @@ export const ParcelScalarFieldEnum = {
   codCollectedAt: 'codCollectedAt',
   codSettledAt: 'codSettledAt',
   noRiderAlertAt: 'noRiderAlertAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  apiKeyId: 'apiKeyId',
+  externalRef: 'externalRef',
+  isTest: 'isTest'
 } as const
 
 export type ParcelScalarFieldEnum = (typeof ParcelScalarFieldEnum)[keyof typeof ParcelScalarFieldEnum]
@@ -151,6 +155,25 @@ export const SettingScalarFieldEnum = {
 } as const
 
 export type SettingScalarFieldEnum = (typeof SettingScalarFieldEnum)[keyof typeof SettingScalarFieldEnum]
+
+
+export const ApiKeyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  mode: 'mode',
+  clientId: 'clientId',
+  secretHash: 'secretHash',
+  secretLast4: 'secretLast4',
+  webhookUrl: 'webhookUrl',
+  webhookSecret: 'webhookSecret',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
 
 
 export const SortOrder = {

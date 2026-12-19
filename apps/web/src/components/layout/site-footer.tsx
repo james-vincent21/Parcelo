@@ -1,11 +1,10 @@
 import Form from "next/form";
-import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { cacheLife } from "next/cache";
 import { Container } from "@/components/ui";
-import { footerNav } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { FooterLinks } from "./footer-links";
 import { Logo } from "./logo";
 
 /**
@@ -72,30 +71,7 @@ export async function SiteFooter() {
             </Form>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
-            {footerNav.map((group) => (
-              <nav key={group.title} aria-label={group.title}>
-                <h2 className="text-sm font-semibold tracking-wide text-white">{group.title}</h2>
-                <ul className="mt-5 space-y-3.5">
-                  {group.items.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="group inline-flex items-center text-[15px] text-white/65 transition-colors hover:text-white"
-                      >
-                        {/* Small red dash slides in on hover. */}
-                        <span
-                          aria-hidden="true"
-                          className="h-0.5 w-0 rounded-full bg-brand-600 transition-all duration-300 group-hover:mr-1.5 group-hover:w-3"
-                        />
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
+          <FooterLinks />
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">

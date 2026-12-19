@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { SoonBadge } from "@/components/shared";
+import { isComingSoon } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { serviceCards, type CardTone } from "../data/hero-content";
 import { introDelay } from "../lib/motion";
@@ -67,6 +69,9 @@ export function ServiceCards({ className }: { className?: string }) {
               tones[tone].card,
             )}
           >
+            {isComingSoon(href) && (
+              <SoonBadge className="absolute top-2 right-2 sm:top-4 sm:right-4 lg:top-5 lg:right-5" />
+            )}
             {featured && (
               <UkOutline className="absolute -right-2 -bottom-4 -z-10 h-[115%] text-white/8" />
             )}

@@ -1,8 +1,16 @@
 import { Router, type Response } from "express";
 import { PARCEL_STATUSES, type ParcelStatus, type UserRole } from "@parcelo/shared";
+import { isProduction } from "../../config/env";
 import { HttpError } from "../../lib/http-error";
 import { requireAuth, requireRole } from "../auth";
 import { dispatchAreaSchema, getDispatchArea, setDispatchArea } from "../dispatch";
+import {
+  checkWebhookUrl,
+  createApiKey,
+  listApiKeys,
+  revokeApiKey,
+  setApiKeyWebhook,
+} from "../partner";
 import { getPricing, pricingSchema, setPricing } from "../pricing";
 import { listThreads, setThreadStatus, type SupportUser } from "../support";
 import {
@@ -159,3 +167,47 @@ adminRouter.post("/support/:id/status", async (req, res) => {
   await setThreadStatus(staff(res), req.params.id as string, status);
   send(res, { ok: true });
 });
+
+/* Partner API credentials: nobody has API access until staff make them some. */
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const keyId = (value: unknown) => {
+  if (typeof value !== "string" || !UUID.test(value))
+    throw HttpError.notFound("API credentials not found.");
+  return value;
+};
+
+adminRouter.get("/api-keys", async (_req, res) => send(res, await listApiKeys()));
+
+/**
+ * POST { email, name, mode: "LIVE" | "TEST", webhookUrl? }: answers with the
+ * Client ID and the Client Secret, the only time the secret is shown.
+ */
+adminRouter.post("/api-keys", async (req, res) => {
+  const email = text(req.body?.email, 200);
+  const name = text(req.body?.name, 60);
+  if (!email || !name) {
+    throw new HttpError(
+      400,
+      "INVALID_API_KEY",
+      "Enter the account's email and a name for the key.",
+    );
+  }
+  const mode = req.body?.mode;
+  if (mode !== "LIVE" && mode !== "TEST") {
+    throw new HttpError(400, "INVALID_API_KEY", "Choose live or test credentials.");
+  }
+  const webhookUrl = checkWebhookUrl(req.body?.webhookUrl, !isProduction);
+  res.status(201);
+  send(res, await createApiKey({ email, name, mode, webhookUrl }, adminId(res)));
+});
+
+/** PUT /:id/webhook { webhookUrl }: change or clear where status changes are sent. */
+adminRouter.put("/api-keys/:id/webhook", async (req, res) => {
+  const webhookUrl = checkWebhookUrl(req.body?.webhookUrl, !isProduction);
+  send(res, await setApiKeyWebhook(keyId(req.params.id), webhookUrl));
+});
+
+adminRouter.post("/api-keys/:id/revoke", async (req, res) =>
+  send(res, await revokeApiKey(keyId(req.params.id))),
+);

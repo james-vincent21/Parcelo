@@ -45,11 +45,13 @@ const NO_RIDER_ALERT_MINUTES = 10;
 export async function overview(): Promise<AdminOverview> {
   const [byStatus, riders, riderUsers, waiting, owed, support, pricing, usersTotal, signIns] =
     await Promise.all([
-      prisma.parcel.groupBy({ by: ["status"], _count: { _all: true } }),
+      // Sandbox parcels (TEST API credentials) are left out everywhere here.
+      prisma.parcel.groupBy({ by: ["status"], where: { isTest: false }, _count: { _all: true } }),
       prisma.rider.groupBy({ by: ["state"], _count: { _all: true } }),
       listRiderUsers(),
       prisma.parcel.count({
         where: {
+          isTest: false,
           status: "PENDING",
           createdAt: { lt: new Date(Date.now() - NO_RIDER_ALERT_MINUTES * 60_000) },
         },
@@ -285,6 +287,7 @@ export async function parcels(options: {
   const q = options.q?.trim().toUpperCase();
   const rows = await prisma.parcel.findMany({
     where: {
+      isTest: false,
       ...(options.status ? { status: options.status } : {}),
       ...(q
         ? {

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { LogoMark } from "@/components/layout";
 import { Reveal, revealDelay } from "@/components/shared";
 import { Container } from "@/components/ui";
+import { isComingSoon } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import {
@@ -172,17 +173,24 @@ function PlanCard({ plan, ruleDelay }: { plan: ServicePlan; ruleDelay: number })
             <span className="text-base text-navy-900/60">{plan.name}</span>
           </div>
         </div>
-        <LearnMore className={cn("hidden xl:inline-flex", styles.button)} />
+        <LearnMore
+          soon={isComingSoon(plan.href)}
+          className={cn("hidden xl:inline-flex", styles.button)}
+        />
       </div>
 
       <p className="mt-5 mb-6 text-base leading-relaxed text-navy-900/85">{plan.description}</p>
 
-      <LearnMore className={cn("mt-auto self-start xl:hidden", styles.button)} />
+      <LearnMore
+        soon={isComingSoon(plan.href)}
+        className={cn("mt-auto self-start xl:hidden", styles.button)}
+      />
     </Link>
   );
 }
 
-function LearnMore({ className }: { className?: string }) {
+/** "Learn more", or "Coming soon" while the page it opens isn't built. */
+function LearnMore({ className, soon }: { className?: string; soon: boolean }) {
   return (
     <span
       className={cn(
@@ -190,7 +198,7 @@ function LearnMore({ className }: { className?: string }) {
         className,
       )}
     >
-      {servicesContent.learnMore}
+      {soon ? "Coming soon" : servicesContent.learnMore}
       <ArrowRight
         className="size-4 transition-transform duration-300 group-hover:translate-x-1"
         aria-hidden="true"

@@ -56,7 +56,7 @@ export const createParcelSchema = z.object({
     .string()
     .trim()
     .max(500)
-    .optional()
+    .nullish()
     .transform((value) => value || null),
   codPence: z
     .number()
@@ -87,15 +87,26 @@ export type Places = {
 };
 
 /**
+ * Booked through the partner API: with which credentials, the partner's
+ * order number, and whether it's a sandbox (test) parcel.
+ */
+export type BookingSource = { apiKeyId: string; externalRef: string | null; isTest: boolean };
+
+/**
  * Books a parcel: PENDING, with a fresh tracking code and delivery code.
  * Two bookings can draw the same random code; the unique index refuses the
  * second, and it simply draws again.
+ *
+ * With a partner order number (`source.externalRef`) the booking happens at
+ * most once per account: a retried request gets the parcel already booked
+ * (see bookOnce).
  */
 export async function createParcel(
   customerId: string,
   input: CreateParcelInput,
   places?: Places,
   db: Db = prisma,
+  source?: BookingSource,
 ): Promise<Parcel> {
   let resolved: Places;
   if (places) {
@@ -138,6 +149,9 @@ export async function createParcel(
     deliveryChargePence: deliveryChargeFor(await getPricing(db), input.parcelType, distanceKm),
     codPence: input.codPence,
     deliveryOtp: newDeliveryOtp(),
+    apiKeyId: source?.apiKeyId ?? null,
+    externalRef: source?.externalRef ?? null,
+    isTest: source?.isTest ?? false,
   };
 
   for (let attempt = 1; ; attempt++) {
@@ -187,11 +201,12 @@ export async function quoteParcel(
 /* Reading                                                              */
 /* ------------------------------------------------------------------ */
 
-/** The parcels someone may see: a customer's own, a rider's jobs, all for staff. */
+/** The parcels someone may see on the site: a customer's own, a rider's jobs, all for staff. */
 function scope(viewer: Viewer): Prisma.ParcelWhereInput {
-  if (viewer.role === "admin") return {};
-  if (viewer.role === "rider") return { riderId: viewer.id };
-  return { customerId: viewer.id };
+  // Sandbox parcels (booked with TEST API credentials) are only for the partner API.
+  if (viewer.role === "admin") return { isTest: false };
+  if (viewer.role === "rider") return { riderId: viewer.id, isTest: false };
+  return { customerId: viewer.id, isTest: false };
 }
 
 export async function listParcels(

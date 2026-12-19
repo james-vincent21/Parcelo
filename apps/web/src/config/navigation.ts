@@ -26,7 +26,7 @@ export const footerNav: NavGroup[] = [
     title: "Business",
     items: [
       { label: "Logistics solutions", href: routes.business },
-      { label: "Parcelo API", href: `${routes.home}#business-api` },
+      { label: "Parcelo API", href: routes.developers },
       { label: "Create a business account", href: routes.register },
     ],
   },

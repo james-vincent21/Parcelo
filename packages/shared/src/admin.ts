@@ -57,3 +57,31 @@ export type AdminUser = {
   lastLoginAt: string | null;
   memberSince: string;
 };
+
+/** LIVE books real deliveries; TEST (sandbox) parcels never reach a rider. */
+export type ApiMode = "LIVE" | "TEST";
+
+/**
+ * GET /api/v1/admin/api-keys: partner API credentials, a Client ID + Client
+ * Secret pair. Only staff make them, for an existing customer account;
+ * parcels booked with them belong to it.
+ */
+export type AdminApiKey = {
+  id: string;
+  /** Who it's for, e.g. "Foodli". */
+  name: string;
+  mode: ApiMode;
+  /** Public, shown any time: pc_live_… or pc_test_…. */
+  clientId: string;
+  /** The secret's last 4 characters, to tell secrets apart. */
+  secretLast4: string;
+  owner: { id: string; name: string; email: string } | null;
+  webhookUrl: string | null;
+  parcels: number;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+};
+
+/** POST /api/v1/admin/api-keys: the Client Secret and webhook secret, shown this once. */
+export type CreatedApiKey = AdminApiKey & { clientSecret: string; webhookSecret: string };

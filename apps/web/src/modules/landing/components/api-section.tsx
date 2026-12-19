@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { CodeCaret, Reveal, revealDelay } from "@/components/shared";
+import { CodeCaret, Reveal, revealDelay, SoonBadge } from "@/components/shared";
 import { ButtonLink, Container } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { apiContent, apiFeatures, apiFlow } from "../data/api-content";
@@ -64,17 +64,18 @@ export function ApiSection() {
           </ul>
 
           <div className="reveal-up mt-10 flex flex-wrap gap-3" style={revealDelay(640)}>
-            <ButtonLink href={apiContent.primaryCta.href} size="lg" className="group">
+            <ButtonLink href={apiContent.primaryCta.href} size="lg">
               {apiContent.primaryCta.label}
-              <ArrowRight
-                className="transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
+              <ArrowRight aria-hidden="true" />
             </ButtonLink>
             <ButtonLink href={apiContent.secondaryCta.href} size="lg" variant="outlineLight">
               {apiContent.secondaryCta.label}
+              <SoonBadge tone="dark" />
             </ButtonLink>
           </div>
+          <p className="reveal-up mt-4 text-sm text-white/55" style={revealDelay(700)}>
+            {apiContent.accessNote}
+          </p>
         </Reveal>
 
         <Reveal className="mx-auto w-full max-w-[42rem]">

@@ -14,6 +14,7 @@ export async function serviceArea(): Promise<AreaPoint[]> {
   const [riders, parcels] = await Promise.all([
     riderPoints(),
     prisma.parcel.findMany({
+      where: { isTest: false },
       orderBy: { createdAt: "desc" },
       take: 50,
       select: { pickupLat: true, pickupLng: true },

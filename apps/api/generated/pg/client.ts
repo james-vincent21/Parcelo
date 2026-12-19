@@ -62,3 +62,12 @@ export type ParcelOffer = Prisma.ParcelOfferModel
  * Settings staff change from the admin panel (e.g. "pricing"): one JSON value per key.
  */
 export type Setting = Prisma.SettingModel
+/**
+ * Model ApiKey
+ * Partner API credentials (e.g. a food delivery site booking riders from
+ * its own orders), as a Client ID + Client Secret pair. Only staff create
+ * them, for an existing customer account: parcels booked with them belong
+ * to that account. The Client ID is public; of the secret only a SHA-256
+ * hash is kept, and it's shown once, when it's made.
+ */
+export type ApiKey = Prisma.ApiKeyModel

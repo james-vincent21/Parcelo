@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { Reveal, revealDelay } from "@/components/shared";
+import { Reveal, revealDelay, SoonBadge } from "@/components/shared";
 import { ButtonLink, Container } from "@/components/ui";
+import { isComingSoon } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import {
   shipSteps,
@@ -196,7 +197,11 @@ export function ShipTrackFaq() {
                         className="mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
                       >
                         {item.link.label}
-                        <ArrowRight className="size-4" aria-hidden="true" />
+                        {isComingSoon(item.link.href) ? (
+                          <SoonBadge />
+                        ) : (
+                          <ArrowRight className="size-4" aria-hidden="true" />
+                        )}
                       </Link>
                     )}
                   </div>
@@ -244,6 +249,7 @@ export function ShipTrackCta() {
             </ButtonLink>
             <ButtonLink href={secondary.href} size="lg" variant="outlineLight">
               {secondary.label}
+              {isComingSoon(secondary.href) && <SoonBadge tone="dark" />}
             </ButtonLink>
           </div>
         </Reveal>

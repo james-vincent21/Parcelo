@@ -127,9 +127,9 @@ model Parcel {
   distanceKm  Float      @map("distance_km")
 
   /// Money is whole pence, never Float or Decimal. Delivery is free for now.
-  deliveryChargePence Int @default(0) @map("delivery_charge_pence")
+  deliveryChargePence Int    @default(0) @map("delivery_charge_pence")
   /// Cash on delivery the rider collects from the receiver. 0 = none.
-  codPence            Int @default(0) @map("cod_pence")
+  codPence            Int    @default(0) @map("cod_pence")
   /// The receiver tells the rider this code; delivery can't finish without it.
   deliveryOtp         String @map("delivery_otp")
 
@@ -149,10 +149,21 @@ model Parcel {
   noRiderAlertAt DateTime? @map("no_rider_alert_at") @db.Timestamptz(3)
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// Booked through the partner API with these credentials (null: on the site).
+  apiKeyId    String? @map("api_key_id") @db.Uuid
+  /// The partner's own order number. One parcel per number per account and
+  /// mode, so a retried request never books twice.
+  externalRef String? @map("external_ref")
+  /// Booked with TEST credentials: never offered to riders, and left out of
+  /// the site, the admin board and the counts. Only the partner sees it.
+  isTest      Boolean @default(false) @map("is_test")
+
   rider      Rider?        @relation("RiderParcels", fields: [riderId], references: [id])
   currentFor Rider?        @relation("CurrentJob")
   offers     ParcelOffer[]
+  apiKey     ApiKey?       @relation(fields: [apiKeyId], references: [id])
 
+  @@unique([customerId, isTest, externalRef])
   @@index([customerId, createdAt(sort: Desc)])
   @@index([riderId, status])
   @@index([status])
@@ -189,5 +200,47 @@ model Setting {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("settings")
+  @@schema("parcelo")
+}
+
+/// LIVE credentials book real deliveries. TEST (sandbox) credentials book
+/// parcels that never reach a rider, so a partner can build and test safely.
+enum ApiMode {
+  LIVE
+  TEST
+
+  @@schema("parcelo")
+}
+
+/// Partner API credentials (e.g. a food delivery site booking riders from
+/// its own orders), as a Client ID + Client Secret pair. Only staff create
+/// them, for an existing customer account: parcels booked with them belong
+/// to that account. The Client ID is public; of the secret only a SHA-256
+/// hash is kept, and it's shown once, when it's made.
+model ApiKey {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The customer account (Better Auth user id) the parcels are booked for.
+  userId        String    @map("user_id")
+  /// Who it's for, e.g. "Foodli".
+  name          String
+  mode          ApiMode
+  /// Public: pc_live_… or pc_test_…, sent with every request.
+  clientId      String    @unique @map("client_id")
+  secretHash    String    @map("secret_hash")
+  /// The secret's last 4 characters, to tell secrets apart.
+  secretLast4   String    @map("secret_last4")
+  /// Where status changes are POSTed (https), signed with webhookSecret.
+  webhookUrl    String?   @map("webhook_url")
+  webhookSecret String    @map("webhook_secret")
+  createdBy     String    @map("created_by")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt    DateTime? @map("last_used_at") @db.Timestamptz(3)
+  /// Set when staff take access away; the credentials stop working at once.
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  parcels Parcel[]
+
+  @@index([userId])
+  @@map("api_keys")
   @@schema("parcelo")
 }

@@ -209,6 +209,11 @@ export type IntFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntFilter<$PrismaModel> | number
 }
 
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type UuidWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -292,6 +297,14 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedIntFilter<$PrismaModel>
   _max?: Prisma.NestedIntFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type BigIntFilter<$PrismaModel = never> = {
@@ -387,6 +400,23 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedJsonFilter<$PrismaModel>
   _max?: Prisma.NestedJsonFilter<$PrismaModel>
+}
+
+export type EnumApiModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ApiMode | Prisma.EnumApiModeFieldRefInput<$PrismaModel>
+  in?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumApiModeFilter<$PrismaModel> | $Enums.ApiMode
+}
+
+export type EnumApiModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ApiMode | Prisma.EnumApiModeFieldRefInput<$PrismaModel>
+  in?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumApiModeWithAggregatesFilter<$PrismaModel> | $Enums.ApiMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumApiModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumApiModeFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -584,6 +614,11 @@ export type NestedEnumParcelTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumParcelTypeFilter<$PrismaModel> | $Enums.ParcelType
 }
 
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type NestedUuidWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -667,6 +702,14 @@ export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntFilter<$PrismaModel>
 }
 
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
 export type NestedBigIntFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel>
@@ -733,6 +776,23 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumApiModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ApiMode | Prisma.EnumApiModeFieldRefInput<$PrismaModel>
+  in?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumApiModeFilter<$PrismaModel> | $Enums.ApiMode
+}
+
+export type NestedEnumApiModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ApiMode | Prisma.EnumApiModeFieldRefInput<$PrismaModel>
+  in?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ApiMode[] | Prisma.ListEnumApiModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumApiModeWithAggregatesFilter<$PrismaModel> | $Enums.ApiMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumApiModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumApiModeFilter<$PrismaModel>
 }
 
 

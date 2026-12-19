@@ -1,7 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import { PinDrop, Reveal, revealDelay } from "@/components/shared";
 import { ButtonLink, Container } from "@/components/ui";
 import { shipSteps, shipTrackHighlight } from "../data/ship-track-content";
+import { ShipTrackCta } from "./ship-track-cta";
 import { TrackingScene } from "./tracking-scene";
 
 /**
@@ -70,13 +70,7 @@ export function ShipTrackHighlight() {
           </ol>
 
           <div className="reveal-up mt-10 flex flex-wrap gap-3" style={revealDelay(850)}>
-            <ButtonLink href={primaryCta.href} variant="navy" size="lg" className="group">
-              {primaryCta.label}
-              <ArrowRight
-                className="transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </ButtonLink>
+            <ShipTrackCta label={primaryCta.label} />
             <ButtonLink href={secondaryCta.href} variant="outline" size="lg">
               {secondaryCta.label}
             </ButtonLink>

@@ -1,4 +1,5 @@
 export { ComingSoon } from "./coming-soon";
+export { SoonBadge } from "./soon-badge";
 export { Reveal } from "./reveal";
 export { revealDelay } from "./reveal-delay";
 export { AppleLogo, GoogleLogo, GooglePlayLogo } from "./brand-logos";

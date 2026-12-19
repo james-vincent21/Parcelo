@@ -20,7 +20,9 @@ export const apiContent = {
   title: "Connect Parcelo API to your store & automate delivery",
   description:
     "Link your online shop, website, or app to book couriers, calculate shipping rates at checkout, and send tracking links to customers, all automatically.",
-  primaryCta: { label: "Connect your store", href: routes.register },
+  /** The reference is public; Parcelo staff give each business its credentials. */
+  primaryCta: { label: "Read the API docs", href: routes.developers },
+  accessNote: "Access is by invitation: Parcelo gives each business its credentials.",
   secondaryCta: { label: "Talk to our business team", href: routes.contact },
 } as const;
 

@@ -33,4 +33,14 @@ export const routes = {
   rates: "/rates",
   business: "/business",
   contact: "/contact",
+  /** Public Partner API reference for developers (access is given by Parcelo staff). */
+  developers: "/developers",
 } as const satisfies Record<string, Route>;
+
+/**
+ * Pages not built yet: their links stay, marked "Soon", and the page says
+ * "coming soon". Remove a path here when its page goes live.
+ */
+const COMING_SOON: ReadonlySet<string> = new Set([routes.rates, routes.business, routes.contact]);
+
+export const isComingSoon = (href: string) => COMING_SOON.has(href);

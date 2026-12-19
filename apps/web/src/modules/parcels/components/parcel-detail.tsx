@@ -53,7 +53,7 @@ export function ParcelDetail({
           <button
             type="button"
             onClick={copy}
-            className="group mt-0.5 inline-flex items-center gap-2 font-mono text-2xl font-bold tracking-wider text-navy-900"
+            className="group mt-0.5 inline-flex items-center gap-2 font-mono text-xl font-bold tracking-wider break-all text-navy-900 sm:text-2xl"
           >
             {parcel.trackingCode}
             <Copy
@@ -110,22 +110,22 @@ export function ParcelDetail({
 
       {/* Delivery code */}
       {parcel.deliveryOtp && parcel.status !== "DELIVERED" && parcel.status !== "CANCELLED" && (
-        <div className="flex items-center gap-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-200">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-200">
           <KeyRound className="size-6 shrink-0 text-brand-600" aria-hidden="true" />
-          <div className="flex-1">
+          <div className="min-w-[10rem] flex-1">
             <p className="text-sm font-semibold text-navy-900">Delivery code</p>
             <p className="text-xs text-navy-900/60">
               Give it to the receiver. The rider needs it to finish.
             </p>
           </div>
-          <span className="font-mono text-3xl font-bold tracking-[0.3em] text-brand-600">
+          <span className="ml-auto font-mono text-3xl font-bold tracking-[0.3em] text-brand-600">
             {parcel.deliveryOtp}
           </span>
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="grid content-start gap-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid min-w-0 content-start gap-5">
           <div className="rounded-2xl bg-white p-4 ring-1 ring-navy-900/8">
             <StatusTimeline parcel={parcel} riderName={parcel.rider?.name.split(" ")[0]} />
           </div>
@@ -212,8 +212,8 @@ function Stop({
       <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-full ${dot}`} />
       <div className="min-w-0">
         <dt className="text-xs font-semibold text-navy-900/50 uppercase">{label}</dt>
-        <dd className="font-semibold text-navy-900">{name}</dd>
-        <dd className="text-navy-900/65">{line}</dd>
+        <dd className="font-semibold break-words text-navy-900">{name}</dd>
+        <dd className="break-words text-navy-900/65">{line}</dd>
       </div>
     </div>
   );

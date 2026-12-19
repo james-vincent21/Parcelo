@@ -2,6 +2,7 @@ import { SOCKET_EVENTS, type ParcelStatus, type ParcelUpdateEvent } from "@parce
 import { logger } from "../../lib/logger";
 import { sendMailInBackground } from "../../lib/mailer";
 import { prisma } from "../../lib/prisma";
+import { notifyPartner } from "../partner/webhooks";
 import { emitToAdmins, emitToParcel, emitToUser } from "../realtime";
 import { recordParcelEvent, type ChangedBy } from "../tracking";
 import { findUsers } from "../users";
@@ -34,6 +35,7 @@ export async function afterStatusChange(change: {
         riderId: true,
         deliveryOtp: true,
         receiverName: true,
+        isTest: true,
       },
     });
     if (!parcel) return;
@@ -62,8 +64,13 @@ export async function afterStatusChange(change: {
       emitToUser(parcel.riderId, SOCKET_EVENTS.RIDER_SYNC);
     }
     emitToAdmins(SOCKET_EVENTS.ADMIN_SYNC);
+    // Booked through the partner API: tell the partner's server too.
+    void notifyPartner(change.parcelId, change.from).catch((error: unknown) =>
+      logger.error({ err: error, parcelId: change.parcelId }, "Partner webhook failed"),
+    );
 
-    if (change.to === "ASSIGNED" || change.to === "DELIVERED") {
+    // Sandbox parcels email nobody: only the partner's webhook hears of them.
+    if (!parcel.isTest && (change.to === "ASSIGNED" || change.to === "DELIVERED")) {
       const people = await findUsers([
         parcel.customerId,
         ...(parcel.riderId ? [parcel.riderId] : []),

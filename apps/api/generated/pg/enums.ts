@@ -49,3 +49,11 @@ export const OfferStatus = {
 } as const
 
 export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus]
+
+
+export const ApiMode = {
+  LIVE: 'LIVE',
+  TEST: 'TEST'
+} as const
+
+export type ApiMode = (typeof ApiMode)[keyof typeof ApiMode]

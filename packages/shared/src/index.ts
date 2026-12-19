@@ -53,4 +53,12 @@ export type {
   RiderState,
 } from "./parcels";
 export { SUPPORT_MAX_LENGTH } from "./admin";
-export type { AdminUser, AuthEvent, SupportMessage, SupportThread } from "./admin";
+export type {
+  AdminApiKey,
+  ApiMode,
+  AdminUser,
+  AuthEvent,
+  CreatedApiKey,
+  SupportMessage,
+  SupportThread,
+} from "./admin";

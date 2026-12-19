@@ -85,6 +85,9 @@ export type ParcelMinAggregateOutputType = {
   codSettledAt: Date | null
   noRiderAlertAt: Date | null
   updatedAt: Date | null
+  apiKeyId: string | null
+  externalRef: string | null
+  isTest: boolean | null
 }
 
 export type ParcelMaxAggregateOutputType = {
@@ -124,6 +127,9 @@ export type ParcelMaxAggregateOutputType = {
   codSettledAt: Date | null
   noRiderAlertAt: Date | null
   updatedAt: Date | null
+  apiKeyId: string | null
+  externalRef: string | null
+  isTest: boolean | null
 }
 
 export type ParcelCountAggregateOutputType = {
@@ -163,6 +169,9 @@ export type ParcelCountAggregateOutputType = {
   codSettledAt: number
   noRiderAlertAt: number
   updatedAt: number
+  apiKeyId: number
+  externalRef: number
+  isTest: number
   _all: number
 }
 
@@ -226,6 +235,9 @@ export type ParcelMinAggregateInputType = {
   codSettledAt?: true
   noRiderAlertAt?: true
   updatedAt?: true
+  apiKeyId?: true
+  externalRef?: true
+  isTest?: true
 }
 
 export type ParcelMaxAggregateInputType = {
@@ -265,6 +277,9 @@ export type ParcelMaxAggregateInputType = {
   codSettledAt?: true
   noRiderAlertAt?: true
   updatedAt?: true
+  apiKeyId?: true
+  externalRef?: true
+  isTest?: true
 }
 
 export type ParcelCountAggregateInputType = {
@@ -304,6 +319,9 @@ export type ParcelCountAggregateInputType = {
   codSettledAt?: true
   noRiderAlertAt?: true
   updatedAt?: true
+  apiKeyId?: true
+  externalRef?: true
+  isTest?: true
   _all?: true
 }
 
@@ -430,6 +448,9 @@ export type ParcelGroupByOutputType = {
   codSettledAt: Date | null
   noRiderAlertAt: Date | null
   updatedAt: Date
+  apiKeyId: string | null
+  externalRef: string | null
+  isTest: boolean
   _count: ParcelCountAggregateOutputType | null
   _avg: ParcelAvgAggregateOutputType | null
   _sum: ParcelSumAggregateOutputType | null
@@ -492,9 +513,13 @@ export type ParcelWhereInput = {
   codSettledAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   noRiderAlertAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Parcel"> | Date | string
+  apiKeyId?: Prisma.UuidNullableFilter<"Parcel"> | string | null
+  externalRef?: Prisma.StringNullableFilter<"Parcel"> | string | null
+  isTest?: Prisma.BoolFilter<"Parcel"> | boolean
   rider?: Prisma.XOR<Prisma.RiderNullableScalarRelationFilter, Prisma.RiderWhereInput> | null
   currentFor?: Prisma.XOR<Prisma.RiderNullableScalarRelationFilter, Prisma.RiderWhereInput> | null
   offers?: Prisma.ParcelOfferListRelationFilter
+  apiKey?: Prisma.XOR<Prisma.ApiKeyNullableScalarRelationFilter, Prisma.ApiKeyWhereInput> | null
 }
 
 export type ParcelOrderByWithRelationInput = {
@@ -534,14 +559,19 @@ export type ParcelOrderByWithRelationInput = {
   codSettledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   noRiderAlertAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  apiKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  isTest?: Prisma.SortOrder
   rider?: Prisma.RiderOrderByWithRelationInput
   currentFor?: Prisma.RiderOrderByWithRelationInput
   offers?: Prisma.ParcelOfferOrderByRelationAggregateInput
+  apiKey?: Prisma.ApiKeyOrderByWithRelationInput
 }
 
 export type ParcelWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   trackingCode?: string
+  customerId_isTest_externalRef?: Prisma.ParcelCustomerIdIsTestExternalRefCompoundUniqueInput
   AND?: Prisma.ParcelWhereInput | Prisma.ParcelWhereInput[]
   OR?: Prisma.ParcelWhereInput[]
   NOT?: Prisma.ParcelWhereInput | Prisma.ParcelWhereInput[]
@@ -579,10 +609,14 @@ export type ParcelWhereUniqueInput = Prisma.AtLeast<{
   codSettledAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   noRiderAlertAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Parcel"> | Date | string
+  apiKeyId?: Prisma.UuidNullableFilter<"Parcel"> | string | null
+  externalRef?: Prisma.StringNullableFilter<"Parcel"> | string | null
+  isTest?: Prisma.BoolFilter<"Parcel"> | boolean
   rider?: Prisma.XOR<Prisma.RiderNullableScalarRelationFilter, Prisma.RiderWhereInput> | null
   currentFor?: Prisma.XOR<Prisma.RiderNullableScalarRelationFilter, Prisma.RiderWhereInput> | null
   offers?: Prisma.ParcelOfferListRelationFilter
-}, "id" | "trackingCode">
+  apiKey?: Prisma.XOR<Prisma.ApiKeyNullableScalarRelationFilter, Prisma.ApiKeyWhereInput> | null
+}, "id" | "trackingCode" | "customerId_isTest_externalRef">
 
 export type ParcelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -621,6 +655,9 @@ export type ParcelOrderByWithAggregationInput = {
   codSettledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   noRiderAlertAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  apiKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  isTest?: Prisma.SortOrder
   _count?: Prisma.ParcelCountOrderByAggregateInput
   _avg?: Prisma.ParcelAvgOrderByAggregateInput
   _max?: Prisma.ParcelMaxOrderByAggregateInput
@@ -668,6 +705,9 @@ export type ParcelScalarWhereWithAggregatesInput = {
   codSettledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Parcel"> | Date | string | null
   noRiderAlertAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Parcel"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Parcel"> | Date | string
+  apiKeyId?: Prisma.UuidNullableWithAggregatesFilter<"Parcel"> | string | null
+  externalRef?: Prisma.StringNullableWithAggregatesFilter<"Parcel"> | string | null
+  isTest?: Prisma.BoolWithAggregatesFilter<"Parcel"> | boolean
 }
 
 export type ParcelCreateInput = {
@@ -706,9 +746,12 @@ export type ParcelCreateInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
   rider?: Prisma.RiderCreateNestedOneWithoutParcelsInput
   currentFor?: Prisma.RiderCreateNestedOneWithoutCurrentParcelInput
   offers?: Prisma.ParcelOfferCreateNestedManyWithoutParcelInput
+  apiKey?: Prisma.ApiKeyCreateNestedOneWithoutParcelsInput
 }
 
 export type ParcelUncheckedCreateInput = {
@@ -748,6 +791,9 @@ export type ParcelUncheckedCreateInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
   currentFor?: Prisma.RiderUncheckedCreateNestedOneWithoutCurrentParcelInput
   offers?: Prisma.ParcelOfferUncheckedCreateNestedManyWithoutParcelInput
 }
@@ -788,9 +834,12 @@ export type ParcelUpdateInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rider?: Prisma.RiderUpdateOneWithoutParcelsNestedInput
   currentFor?: Prisma.RiderUpdateOneWithoutCurrentParcelNestedInput
   offers?: Prisma.ParcelOfferUpdateManyWithoutParcelNestedInput
+  apiKey?: Prisma.ApiKeyUpdateOneWithoutParcelsNestedInput
 }
 
 export type ParcelUncheckedUpdateInput = {
@@ -830,6 +879,9 @@ export type ParcelUncheckedUpdateInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentFor?: Prisma.RiderUncheckedUpdateOneWithoutCurrentParcelNestedInput
   offers?: Prisma.ParcelOfferUncheckedUpdateManyWithoutParcelNestedInput
 }
@@ -871,6 +923,9 @@ export type ParcelCreateManyInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
 }
 
 export type ParcelUpdateManyMutationInput = {
@@ -909,6 +964,8 @@ export type ParcelUpdateManyMutationInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ParcelUncheckedUpdateManyInput = {
@@ -948,6 +1005,9 @@ export type ParcelUncheckedUpdateManyInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ParcelNullableScalarRelationFilter = {
@@ -963,6 +1023,12 @@ export type ParcelListRelationFilter = {
 
 export type ParcelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ParcelCustomerIdIsTestExternalRefCompoundUniqueInput = {
+  customerId: string
+  isTest: boolean
+  externalRef: string
 }
 
 export type ParcelCountOrderByAggregateInput = {
@@ -1002,6 +1068,9 @@ export type ParcelCountOrderByAggregateInput = {
   codSettledAt?: Prisma.SortOrder
   noRiderAlertAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  apiKeyId?: Prisma.SortOrder
+  externalRef?: Prisma.SortOrder
+  isTest?: Prisma.SortOrder
 }
 
 export type ParcelAvgOrderByAggregateInput = {
@@ -1052,6 +1121,9 @@ export type ParcelMaxOrderByAggregateInput = {
   codSettledAt?: Prisma.SortOrder
   noRiderAlertAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  apiKeyId?: Prisma.SortOrder
+  externalRef?: Prisma.SortOrder
+  isTest?: Prisma.SortOrder
 }
 
 export type ParcelMinOrderByAggregateInput = {
@@ -1091,6 +1163,9 @@ export type ParcelMinOrderByAggregateInput = {
   codSettledAt?: Prisma.SortOrder
   noRiderAlertAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  apiKeyId?: Prisma.SortOrder
+  externalRef?: Prisma.SortOrder
+  isTest?: Prisma.SortOrder
 }
 
 export type ParcelSumOrderByAggregateInput = {
@@ -1191,6 +1266,10 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type ParcelCreateNestedOneWithoutOffersInput = {
   create?: Prisma.XOR<Prisma.ParcelCreateWithoutOffersInput, Prisma.ParcelUncheckedCreateWithoutOffersInput>
   connectOrCreate?: Prisma.ParcelCreateOrConnectWithoutOffersInput
@@ -1203,6 +1282,48 @@ export type ParcelUpdateOneRequiredWithoutOffersNestedInput = {
   upsert?: Prisma.ParcelUpsertWithoutOffersInput
   connect?: Prisma.ParcelWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelUpdateToOneWithWhereWithoutOffersInput, Prisma.ParcelUpdateWithoutOffersInput>, Prisma.ParcelUncheckedUpdateWithoutOffersInput>
+}
+
+export type ParcelCreateNestedManyWithoutApiKeyInput = {
+  create?: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput> | Prisma.ParcelCreateWithoutApiKeyInput[] | Prisma.ParcelUncheckedCreateWithoutApiKeyInput[]
+  connectOrCreate?: Prisma.ParcelCreateOrConnectWithoutApiKeyInput | Prisma.ParcelCreateOrConnectWithoutApiKeyInput[]
+  createMany?: Prisma.ParcelCreateManyApiKeyInputEnvelope
+  connect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+}
+
+export type ParcelUncheckedCreateNestedManyWithoutApiKeyInput = {
+  create?: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput> | Prisma.ParcelCreateWithoutApiKeyInput[] | Prisma.ParcelUncheckedCreateWithoutApiKeyInput[]
+  connectOrCreate?: Prisma.ParcelCreateOrConnectWithoutApiKeyInput | Prisma.ParcelCreateOrConnectWithoutApiKeyInput[]
+  createMany?: Prisma.ParcelCreateManyApiKeyInputEnvelope
+  connect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+}
+
+export type ParcelUpdateManyWithoutApiKeyNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput> | Prisma.ParcelCreateWithoutApiKeyInput[] | Prisma.ParcelUncheckedCreateWithoutApiKeyInput[]
+  connectOrCreate?: Prisma.ParcelCreateOrConnectWithoutApiKeyInput | Prisma.ParcelCreateOrConnectWithoutApiKeyInput[]
+  upsert?: Prisma.ParcelUpsertWithWhereUniqueWithoutApiKeyInput | Prisma.ParcelUpsertWithWhereUniqueWithoutApiKeyInput[]
+  createMany?: Prisma.ParcelCreateManyApiKeyInputEnvelope
+  set?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  disconnect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  delete?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  connect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  update?: Prisma.ParcelUpdateWithWhereUniqueWithoutApiKeyInput | Prisma.ParcelUpdateWithWhereUniqueWithoutApiKeyInput[]
+  updateMany?: Prisma.ParcelUpdateManyWithWhereWithoutApiKeyInput | Prisma.ParcelUpdateManyWithWhereWithoutApiKeyInput[]
+  deleteMany?: Prisma.ParcelScalarWhereInput | Prisma.ParcelScalarWhereInput[]
+}
+
+export type ParcelUncheckedUpdateManyWithoutApiKeyNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput> | Prisma.ParcelCreateWithoutApiKeyInput[] | Prisma.ParcelUncheckedCreateWithoutApiKeyInput[]
+  connectOrCreate?: Prisma.ParcelCreateOrConnectWithoutApiKeyInput | Prisma.ParcelCreateOrConnectWithoutApiKeyInput[]
+  upsert?: Prisma.ParcelUpsertWithWhereUniqueWithoutApiKeyInput | Prisma.ParcelUpsertWithWhereUniqueWithoutApiKeyInput[]
+  createMany?: Prisma.ParcelCreateManyApiKeyInputEnvelope
+  set?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  disconnect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  delete?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  connect?: Prisma.ParcelWhereUniqueInput | Prisma.ParcelWhereUniqueInput[]
+  update?: Prisma.ParcelUpdateWithWhereUniqueWithoutApiKeyInput | Prisma.ParcelUpdateWithWhereUniqueWithoutApiKeyInput[]
+  updateMany?: Prisma.ParcelUpdateManyWithWhereWithoutApiKeyInput | Prisma.ParcelUpdateManyWithWhereWithoutApiKeyInput[]
+  deleteMany?: Prisma.ParcelScalarWhereInput | Prisma.ParcelScalarWhereInput[]
 }
 
 export type ParcelCreateWithoutCurrentForInput = {
@@ -1241,8 +1362,11 @@ export type ParcelCreateWithoutCurrentForInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
   rider?: Prisma.RiderCreateNestedOneWithoutParcelsInput
   offers?: Prisma.ParcelOfferCreateNestedManyWithoutParcelInput
+  apiKey?: Prisma.ApiKeyCreateNestedOneWithoutParcelsInput
 }
 
 export type ParcelUncheckedCreateWithoutCurrentForInput = {
@@ -1282,6 +1406,9 @@ export type ParcelUncheckedCreateWithoutCurrentForInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
   offers?: Prisma.ParcelOfferUncheckedCreateNestedManyWithoutParcelInput
 }
 
@@ -1326,8 +1453,11 @@ export type ParcelCreateWithoutRiderInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
   currentFor?: Prisma.RiderCreateNestedOneWithoutCurrentParcelInput
   offers?: Prisma.ParcelOfferCreateNestedManyWithoutParcelInput
+  apiKey?: Prisma.ApiKeyCreateNestedOneWithoutParcelsInput
 }
 
 export type ParcelUncheckedCreateWithoutRiderInput = {
@@ -1366,6 +1496,9 @@ export type ParcelUncheckedCreateWithoutRiderInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
   currentFor?: Prisma.RiderUncheckedCreateNestedOneWithoutCurrentParcelInput
   offers?: Prisma.ParcelOfferUncheckedCreateNestedManyWithoutParcelInput
 }
@@ -1427,8 +1560,11 @@ export type ParcelUpdateWithoutCurrentForInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rider?: Prisma.RiderUpdateOneWithoutParcelsNestedInput
   offers?: Prisma.ParcelOfferUpdateManyWithoutParcelNestedInput
+  apiKey?: Prisma.ApiKeyUpdateOneWithoutParcelsNestedInput
 }
 
 export type ParcelUncheckedUpdateWithoutCurrentForInput = {
@@ -1468,6 +1604,9 @@ export type ParcelUncheckedUpdateWithoutCurrentForInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   offers?: Prisma.ParcelOfferUncheckedUpdateManyWithoutParcelNestedInput
 }
 
@@ -1527,6 +1666,9 @@ export type ParcelScalarWhereInput = {
   codSettledAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   noRiderAlertAt?: Prisma.DateTimeNullableFilter<"Parcel"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Parcel"> | Date | string
+  apiKeyId?: Prisma.UuidNullableFilter<"Parcel"> | string | null
+  externalRef?: Prisma.StringNullableFilter<"Parcel"> | string | null
+  isTest?: Prisma.BoolFilter<"Parcel"> | boolean
 }
 
 export type ParcelCreateWithoutOffersInput = {
@@ -1565,8 +1707,11 @@ export type ParcelCreateWithoutOffersInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
   rider?: Prisma.RiderCreateNestedOneWithoutParcelsInput
   currentFor?: Prisma.RiderCreateNestedOneWithoutCurrentParcelInput
+  apiKey?: Prisma.ApiKeyCreateNestedOneWithoutParcelsInput
 }
 
 export type ParcelUncheckedCreateWithoutOffersInput = {
@@ -1606,6 +1751,9 @@ export type ParcelUncheckedCreateWithoutOffersInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
   currentFor?: Prisma.RiderUncheckedCreateNestedOneWithoutCurrentParcelInput
 }
 
@@ -1661,8 +1809,11 @@ export type ParcelUpdateWithoutOffersInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rider?: Prisma.RiderUpdateOneWithoutParcelsNestedInput
   currentFor?: Prisma.RiderUpdateOneWithoutCurrentParcelNestedInput
+  apiKey?: Prisma.ApiKeyUpdateOneWithoutParcelsNestedInput
 }
 
 export type ParcelUncheckedUpdateWithoutOffersInput = {
@@ -1702,7 +1853,122 @@ export type ParcelUncheckedUpdateWithoutOffersInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentFor?: Prisma.RiderUncheckedUpdateOneWithoutCurrentParcelNestedInput
+}
+
+export type ParcelCreateWithoutApiKeyInput = {
+  id?: string
+  trackingCode: string
+  customerId: string
+  status?: $Enums.ParcelStatus
+  pickupName: string
+  pickupPhone: string
+  pickupAddress: string
+  pickupPostcode: string
+  pickupLat: number
+  pickupLng: number
+  receiverName: string
+  receiverPhone: string
+  dropAddress: string
+  dropPostcode: string
+  dropLat: number
+  dropLng: number
+  parcelType: $Enums.ParcelType
+  weightGrams: number
+  note?: string | null
+  distanceKm: number
+  deliveryChargePence?: number
+  codPence?: number
+  deliveryOtp: string
+  createdAt?: Date | string
+  assignedAt?: Date | string | null
+  pickedUpAt?: Date | string | null
+  inTransitAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: string | null
+  cancelReason?: string | null
+  codCollectedAt?: Date | string | null
+  codSettledAt?: Date | string | null
+  noRiderAlertAt?: Date | string | null
+  updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
+  rider?: Prisma.RiderCreateNestedOneWithoutParcelsInput
+  currentFor?: Prisma.RiderCreateNestedOneWithoutCurrentParcelInput
+  offers?: Prisma.ParcelOfferCreateNestedManyWithoutParcelInput
+}
+
+export type ParcelUncheckedCreateWithoutApiKeyInput = {
+  id?: string
+  trackingCode: string
+  customerId: string
+  status?: $Enums.ParcelStatus
+  riderId?: string | null
+  pickupName: string
+  pickupPhone: string
+  pickupAddress: string
+  pickupPostcode: string
+  pickupLat: number
+  pickupLng: number
+  receiverName: string
+  receiverPhone: string
+  dropAddress: string
+  dropPostcode: string
+  dropLat: number
+  dropLng: number
+  parcelType: $Enums.ParcelType
+  weightGrams: number
+  note?: string | null
+  distanceKm: number
+  deliveryChargePence?: number
+  codPence?: number
+  deliveryOtp: string
+  createdAt?: Date | string
+  assignedAt?: Date | string | null
+  pickedUpAt?: Date | string | null
+  inTransitAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: string | null
+  cancelReason?: string | null
+  codCollectedAt?: Date | string | null
+  codSettledAt?: Date | string | null
+  noRiderAlertAt?: Date | string | null
+  updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
+  currentFor?: Prisma.RiderUncheckedCreateNestedOneWithoutCurrentParcelInput
+  offers?: Prisma.ParcelOfferUncheckedCreateNestedManyWithoutParcelInput
+}
+
+export type ParcelCreateOrConnectWithoutApiKeyInput = {
+  where: Prisma.ParcelWhereUniqueInput
+  create: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput>
+}
+
+export type ParcelCreateManyApiKeyInputEnvelope = {
+  data: Prisma.ParcelCreateManyApiKeyInput | Prisma.ParcelCreateManyApiKeyInput[]
+  skipDuplicates?: boolean
+}
+
+export type ParcelUpsertWithWhereUniqueWithoutApiKeyInput = {
+  where: Prisma.ParcelWhereUniqueInput
+  update: Prisma.XOR<Prisma.ParcelUpdateWithoutApiKeyInput, Prisma.ParcelUncheckedUpdateWithoutApiKeyInput>
+  create: Prisma.XOR<Prisma.ParcelCreateWithoutApiKeyInput, Prisma.ParcelUncheckedCreateWithoutApiKeyInput>
+}
+
+export type ParcelUpdateWithWhereUniqueWithoutApiKeyInput = {
+  where: Prisma.ParcelWhereUniqueInput
+  data: Prisma.XOR<Prisma.ParcelUpdateWithoutApiKeyInput, Prisma.ParcelUncheckedUpdateWithoutApiKeyInput>
+}
+
+export type ParcelUpdateManyWithWhereWithoutApiKeyInput = {
+  where: Prisma.ParcelScalarWhereInput
+  data: Prisma.XOR<Prisma.ParcelUpdateManyMutationInput, Prisma.ParcelUncheckedUpdateManyWithoutApiKeyInput>
 }
 
 export type ParcelCreateManyRiderInput = {
@@ -1741,6 +2007,9 @@ export type ParcelCreateManyRiderInput = {
   codSettledAt?: Date | string | null
   noRiderAlertAt?: Date | string | null
   updatedAt?: Date | string
+  apiKeyId?: string | null
+  externalRef?: string | null
+  isTest?: boolean
 }
 
 export type ParcelUpdateWithoutRiderInput = {
@@ -1779,8 +2048,11 @@ export type ParcelUpdateWithoutRiderInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentFor?: Prisma.RiderUpdateOneWithoutCurrentParcelNestedInput
   offers?: Prisma.ParcelOfferUpdateManyWithoutParcelNestedInput
+  apiKey?: Prisma.ApiKeyUpdateOneWithoutParcelsNestedInput
 }
 
 export type ParcelUncheckedUpdateWithoutRiderInput = {
@@ -1819,6 +2091,9 @@ export type ParcelUncheckedUpdateWithoutRiderInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentFor?: Prisma.RiderUncheckedUpdateOneWithoutCurrentParcelNestedInput
   offers?: Prisma.ParcelOfferUncheckedUpdateManyWithoutParcelNestedInput
 }
@@ -1859,6 +2134,177 @@ export type ParcelUncheckedUpdateManyWithoutRiderInput = {
   codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type ParcelCreateManyApiKeyInput = {
+  id?: string
+  trackingCode: string
+  customerId: string
+  status?: $Enums.ParcelStatus
+  riderId?: string | null
+  pickupName: string
+  pickupPhone: string
+  pickupAddress: string
+  pickupPostcode: string
+  pickupLat: number
+  pickupLng: number
+  receiverName: string
+  receiverPhone: string
+  dropAddress: string
+  dropPostcode: string
+  dropLat: number
+  dropLng: number
+  parcelType: $Enums.ParcelType
+  weightGrams: number
+  note?: string | null
+  distanceKm: number
+  deliveryChargePence?: number
+  codPence?: number
+  deliveryOtp: string
+  createdAt?: Date | string
+  assignedAt?: Date | string | null
+  pickedUpAt?: Date | string | null
+  inTransitAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelledBy?: string | null
+  cancelReason?: string | null
+  codCollectedAt?: Date | string | null
+  codSettledAt?: Date | string | null
+  noRiderAlertAt?: Date | string | null
+  updatedAt?: Date | string
+  externalRef?: string | null
+  isTest?: boolean
+}
+
+export type ParcelUpdateWithoutApiKeyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumParcelStatusFieldUpdateOperationsInput | $Enums.ParcelStatus
+  pickupName?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  pickupLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  receiverName?: Prisma.StringFieldUpdateOperationsInput | string
+  receiverPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  dropAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  dropPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  dropLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  dropLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  parcelType?: Prisma.EnumParcelTypeFieldUpdateOperationsInput | $Enums.ParcelType
+  weightGrams?: Prisma.IntFieldUpdateOperationsInput | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  distanceKm?: Prisma.FloatFieldUpdateOperationsInput | number
+  deliveryChargePence?: Prisma.IntFieldUpdateOperationsInput | number
+  codPence?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryOtp?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pickedUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  inTransitAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rider?: Prisma.RiderUpdateOneWithoutParcelsNestedInput
+  currentFor?: Prisma.RiderUpdateOneWithoutCurrentParcelNestedInput
+  offers?: Prisma.ParcelOfferUpdateManyWithoutParcelNestedInput
+}
+
+export type ParcelUncheckedUpdateWithoutApiKeyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumParcelStatusFieldUpdateOperationsInput | $Enums.ParcelStatus
+  riderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pickupName?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  pickupLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  receiverName?: Prisma.StringFieldUpdateOperationsInput | string
+  receiverPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  dropAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  dropPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  dropLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  dropLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  parcelType?: Prisma.EnumParcelTypeFieldUpdateOperationsInput | $Enums.ParcelType
+  weightGrams?: Prisma.IntFieldUpdateOperationsInput | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  distanceKm?: Prisma.FloatFieldUpdateOperationsInput | number
+  deliveryChargePence?: Prisma.IntFieldUpdateOperationsInput | number
+  codPence?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryOtp?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pickedUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  inTransitAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  currentFor?: Prisma.RiderUncheckedUpdateOneWithoutCurrentParcelNestedInput
+  offers?: Prisma.ParcelOfferUncheckedUpdateManyWithoutParcelNestedInput
+}
+
+export type ParcelUncheckedUpdateManyWithoutApiKeyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumParcelStatusFieldUpdateOperationsInput | $Enums.ParcelStatus
+  riderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pickupName?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  pickupLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  pickupLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  receiverName?: Prisma.StringFieldUpdateOperationsInput | string
+  receiverPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  dropAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  dropPostcode?: Prisma.StringFieldUpdateOperationsInput | string
+  dropLat?: Prisma.FloatFieldUpdateOperationsInput | number
+  dropLng?: Prisma.FloatFieldUpdateOperationsInput | number
+  parcelType?: Prisma.EnumParcelTypeFieldUpdateOperationsInput | $Enums.ParcelType
+  weightGrams?: Prisma.IntFieldUpdateOperationsInput | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  distanceKm?: Prisma.FloatFieldUpdateOperationsInput | number
+  deliveryChargePence?: Prisma.IntFieldUpdateOperationsInput | number
+  codPence?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryOtp?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pickedUpAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  inTransitAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  codSettledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noRiderAlertAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTest?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1929,9 +2375,13 @@ export type ParcelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   codSettledAt?: boolean
   noRiderAlertAt?: boolean
   updatedAt?: boolean
+  apiKeyId?: boolean
+  externalRef?: boolean
+  isTest?: boolean
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
   currentFor?: boolean | Prisma.Parcel$currentForArgs<ExtArgs>
   offers?: boolean | Prisma.Parcel$offersArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
   _count?: boolean | Prisma.ParcelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["parcel"]>
 
@@ -1972,7 +2422,11 @@ export type ParcelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   codSettledAt?: boolean
   noRiderAlertAt?: boolean
   updatedAt?: boolean
+  apiKeyId?: boolean
+  externalRef?: boolean
+  isTest?: boolean
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
 }, ExtArgs["result"]["parcel"]>
 
 export type ParcelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2012,7 +2466,11 @@ export type ParcelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   codSettledAt?: boolean
   noRiderAlertAt?: boolean
   updatedAt?: boolean
+  apiKeyId?: boolean
+  externalRef?: boolean
+  isTest?: boolean
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
 }, ExtArgs["result"]["parcel"]>
 
 export type ParcelSelectScalar = {
@@ -2052,20 +2510,26 @@ export type ParcelSelectScalar = {
   codSettledAt?: boolean
   noRiderAlertAt?: boolean
   updatedAt?: boolean
+  apiKeyId?: boolean
+  externalRef?: boolean
+  isTest?: boolean
 }
 
-export type ParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trackingCode" | "customerId" | "status" | "riderId" | "pickupName" | "pickupPhone" | "pickupAddress" | "pickupPostcode" | "pickupLat" | "pickupLng" | "receiverName" | "receiverPhone" | "dropAddress" | "dropPostcode" | "dropLat" | "dropLng" | "parcelType" | "weightGrams" | "note" | "distanceKm" | "deliveryChargePence" | "codPence" | "deliveryOtp" | "createdAt" | "assignedAt" | "pickedUpAt" | "inTransitAt" | "deliveredAt" | "cancelledAt" | "cancelledBy" | "cancelReason" | "codCollectedAt" | "codSettledAt" | "noRiderAlertAt" | "updatedAt", ExtArgs["result"]["parcel"]>
+export type ParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trackingCode" | "customerId" | "status" | "riderId" | "pickupName" | "pickupPhone" | "pickupAddress" | "pickupPostcode" | "pickupLat" | "pickupLng" | "receiverName" | "receiverPhone" | "dropAddress" | "dropPostcode" | "dropLat" | "dropLng" | "parcelType" | "weightGrams" | "note" | "distanceKm" | "deliveryChargePence" | "codPence" | "deliveryOtp" | "createdAt" | "assignedAt" | "pickedUpAt" | "inTransitAt" | "deliveredAt" | "cancelledAt" | "cancelledBy" | "cancelReason" | "codCollectedAt" | "codSettledAt" | "noRiderAlertAt" | "updatedAt" | "apiKeyId" | "externalRef" | "isTest", ExtArgs["result"]["parcel"]>
 export type ParcelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
   currentFor?: boolean | Prisma.Parcel$currentForArgs<ExtArgs>
   offers?: boolean | Prisma.Parcel$offersArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
   _count?: boolean | Prisma.ParcelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ParcelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
 }
 export type ParcelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rider?: boolean | Prisma.Parcel$riderArgs<ExtArgs>
+  apiKey?: boolean | Prisma.Parcel$apiKeyArgs<ExtArgs>
 }
 
 export type $ParcelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2074,6 +2538,7 @@ export type $ParcelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     rider: Prisma.$RiderPayload<ExtArgs> | null
     currentFor: Prisma.$RiderPayload<ExtArgs> | null
     offers: Prisma.$ParcelOfferPayload<ExtArgs>[]
+    apiKey: Prisma.$ApiKeyPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2139,6 +2604,20 @@ export type $ParcelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      */
     noRiderAlertAt: Date | null
     updatedAt: Date
+    /**
+     * Booked through the partner API with these credentials (null: on the site).
+     */
+    apiKeyId: string | null
+    /**
+     * The partner's own order number. One parcel per number per account and
+     * mode, so a retried request never books twice.
+     */
+    externalRef: string | null
+    /**
+     * Booked with TEST credentials: never offered to riders, and left out of
+     * the site, the admin board and the counts. Only the partner sees it.
+     */
+    isTest: boolean
   }, ExtArgs["result"]["parcel"]>
   composites: {}
 }
@@ -2536,6 +3015,7 @@ export interface Prisma__ParcelClient<T, Null = never, ExtArgs extends runtime.T
   rider<T extends Prisma.Parcel$riderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parcel$riderArgs<ExtArgs>>): Prisma.Prisma__RiderClient<runtime.Types.Result.GetResult<Prisma.$RiderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   currentFor<T extends Prisma.Parcel$currentForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parcel$currentForArgs<ExtArgs>>): Prisma.Prisma__RiderClient<runtime.Types.Result.GetResult<Prisma.$RiderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   offers<T extends Prisma.Parcel$offersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parcel$offersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParcelOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiKey<T extends Prisma.Parcel$apiKeyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parcel$apiKeyArgs<ExtArgs>>): Prisma.Prisma__ApiKeyClient<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2601,6 +3081,9 @@ export interface ParcelFieldRefs {
   readonly codSettledAt: Prisma.FieldRef<"Parcel", 'DateTime'>
   readonly noRiderAlertAt: Prisma.FieldRef<"Parcel", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Parcel", 'DateTime'>
+  readonly apiKeyId: Prisma.FieldRef<"Parcel", 'String'>
+  readonly externalRef: Prisma.FieldRef<"Parcel", 'String'>
+  readonly isTest: Prisma.FieldRef<"Parcel", 'Boolean'>
 }
     
 
@@ -3056,6 +3539,25 @@ export type Parcel$offersArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ParcelOfferScalarFieldEnum | Prisma.ParcelOfferScalarFieldEnum[]
+}
+
+/**
+ * Parcel.apiKey
+ */
+export type Parcel$apiKeyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiKey
+   */
+  select?: Prisma.ApiKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiKey
+   */
+  omit?: Prisma.ApiKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiKeyInclude<ExtArgs> | null
+  where?: Prisma.ApiKeyWhereInput
 }
 
 /**
