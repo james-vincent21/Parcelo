@@ -1,0 +1,19 @@
+{
+  "name": "parcelo",
+  "private": true,
+  "description": "Parcelo: same-day parcel delivery across the UK. Web app, API and shared code.",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:web": "pnpm --filter @parcelo/web dev",
+    "dev:api": "pnpm --filter @parcelo/api dev",
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
+    "format": "pnpm -r format",
+    "services:up": "docker compose up -d",
+    "services:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

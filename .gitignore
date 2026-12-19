@@ -1,1 +1,10 @@
 .DS_Store
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+
+# Secrets: each app keeps its own .env / .env.local. Only the examples are committed.
+.env
+.env.*
+!.env.example

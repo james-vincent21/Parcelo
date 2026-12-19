@@ -1,0 +1,193 @@
+// Postgres (Supabase in production): the judge.
+//
+// Anything two people can race over lives here: parcels and their status,
+// which rider has which parcel, whether a rider is free, and job offers.
+// Every change runs in a transaction whose WHERE names the state it expects
+// (see src/modules/dispatch/transitions.ts).
+//
+// MongoDB (native driver, not Prisma) keeps the rest: users (Better Auth),
+// rider live locations, the parcel status history and chat messages.
+//
+// LOCK ORDER, everywhere: parcels -> parcel_offers -> riders.
+//
+// Tables live in the "parcelo" schema, never "public": Supabase serves
+// "public" through its REST API to anyone with the publishable key.
+//
+// Some rules Prisma can't express (partial unique indexes, checks, the status
+// trigger, row level security) are raw SQL in prisma/migrations/*/migration.sql.
+// When you add a migration, make sure Prisma didn't add DROPs for them.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/pg"
+  engineType   = "client"
+  moduleFormat = "esm"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["parcelo"]
+}
+
+/// PENDING -> ASSIGNED -> PICKED_UP -> IN_TRANSIT -> DELIVERED;
+/// PENDING or ASSIGNED -> CANCELLED. Postgres refuses any other move.
+enum ParcelStatus {
+  PENDING
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+
+  @@schema("parcelo")
+}
+
+enum ParcelType {
+  DOCUMENT
+  SMALL
+  MEDIUM
+  FRAGILE
+
+  @@schema("parcelo")
+}
+
+/// OFFLINE: not working. AVAILABLE: online and free. BUSY: on a job.
+enum RiderState {
+  OFFLINE
+  AVAILABLE
+  BUSY
+
+  @@schema("parcelo")
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  WITHDRAWN
+
+  @@schema("parcelo")
+}
+
+/// A rider who has gone online at least once. Name, phone and approval live
+/// on the Better Auth user in MongoDB; this row is only about availability.
+model Rider {
+  /// The Better Auth user id (a MongoDB ObjectId, as text).
+  id              String     @id
+  state           RiderState @default(OFFLINE)
+  /// The job a BUSY rider is on.
+  currentParcelId String?    @unique @map("current_parcel_id") @db.Uuid
+  /// When the rider last became free; the longer they wait, the better their score.
+  idleSince       DateTime   @default(now()) @map("idle_since") @db.Timestamptz(3)
+  lastAssignedAt  DateTime?  @map("last_assigned_at") @db.Timestamptz(3)
+  /// When an online rider goes offline by themselves (they chose how long to work).
+  onlineUntil     DateTime?  @map("online_until") @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  currentParcel Parcel?       @relation("CurrentJob", fields: [currentParcelId], references: [id])
+  parcels       Parcel[]      @relation("RiderParcels")
+  offers        ParcelOffer[]
+
+  @@index([state])
+  @@map("riders")
+  @@schema("parcelo")
+}
+
+model Parcel {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Random, never sequential: PCL-8F3K2Q.
+  trackingCode String       @unique @map("tracking_code")
+  /// The Better Auth user id of the customer who booked it.
+  customerId   String       @map("customer_id")
+  status       ParcelStatus @default(PENDING)
+  riderId      String?      @map("rider_id")
+
+  pickupName     String @map("pickup_name")
+  pickupPhone    String @map("pickup_phone")
+  pickupAddress  String @map("pickup_address")
+  pickupPostcode String @map("pickup_postcode")
+  pickupLat      Float  @map("pickup_lat")
+  pickupLng      Float  @map("pickup_lng")
+
+  receiverName  String @map("receiver_name")
+  receiverPhone String @map("receiver_phone")
+  dropAddress   String @map("drop_address")
+  dropPostcode  String @map("drop_postcode")
+  dropLat       Float  @map("drop_lat")
+  dropLng       Float  @map("drop_lng")
+
+  parcelType  ParcelType @map("parcel_type")
+  weightGrams Int        @map("weight_grams")
+  note        String?
+  /// Straight-line distance x 1.3, for the rider's information.
+  distanceKm  Float      @map("distance_km")
+
+  /// Money is whole pence, never Float or Decimal. Delivery is free for now.
+  deliveryChargePence Int @default(0) @map("delivery_charge_pence")
+  /// Cash on delivery the rider collects from the receiver. 0 = none.
+  codPence            Int @default(0) @map("cod_pence")
+  /// The receiver tells the rider this code; delivery can't finish without it.
+  deliveryOtp         String @map("delivery_otp")
+
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  assignedAt     DateTime? @map("assigned_at") @db.Timestamptz(3)
+  pickedUpAt     DateTime? @map("picked_up_at") @db.Timestamptz(3)
+  inTransitAt    DateTime? @map("in_transit_at") @db.Timestamptz(3)
+  deliveredAt    DateTime? @map("delivered_at") @db.Timestamptz(3)
+  cancelledAt    DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  /// "customer" or "admin".
+  cancelledBy    String?   @map("cancelled_by")
+  cancelReason   String?   @map("cancel_reason")
+  codCollectedAt DateTime? @map("cod_collected_at") @db.Timestamptz(3)
+  /// When the rider handed the collected cash to Parcelo.
+  codSettledAt   DateTime? @map("cod_settled_at") @db.Timestamptz(3)
+  /// Set once, when no rider was found for too long.
+  noRiderAlertAt DateTime? @map("no_rider_alert_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  rider      Rider?        @relation("RiderParcels", fields: [riderId], references: [id])
+  currentFor Rider?        @relation("CurrentJob")
+  offers     ParcelOffer[]
+
+  @@index([customerId, createdAt(sort: Desc)])
+  @@index([riderId, status])
+  @@index([status])
+  @@map("parcels")
+  @@schema("parcelo")
+}
+
+/// A job offered to one rider, who has 30 seconds to accept it.
+model ParcelOffer {
+  id          BigInt      @id @default(autoincrement())
+  parcelId    String      @map("parcel_id") @db.Uuid
+  riderId     String      @map("rider_id")
+  status      OfferStatus @default(PENDING)
+  distanceKm  Float       @map("distance_km")
+  radiusKm    Float       @map("radius_km")
+  score       Float
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime    @map("expires_at") @db.Timestamptz(3)
+  respondedAt DateTime?   @map("responded_at") @db.Timestamptz(3)
+
+  parcel Parcel @relation(fields: [parcelId], references: [id])
+  rider  Rider  @relation(fields: [riderId], references: [id])
+
+  @@index([parcelId, riderId])
+  @@map("parcel_offers")
+  @@schema("parcelo")
+}
+
+/// Settings staff change from the admin panel (e.g. "pricing"): one JSON value per key.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("settings")
+  @@schema("parcelo")
+}

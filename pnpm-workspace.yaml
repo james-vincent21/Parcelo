@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+
+# Prisma downloads its migration engine when installed.
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - prisma

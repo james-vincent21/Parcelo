@@ -1,0 +1,11 @@
+import "server-only";
+import type { Profile } from "@parcelo/shared";
+import { apiGetAsVisitor } from "@/lib/server/api";
+
+/** The visitor's profile, or null when they aren't signed in. */
+export async function getProfile(): Promise<Profile | null> {
+  const result = await apiGetAsVisitor<Profile>("/api/v1/users/me");
+  if (result.ok) return result.data;
+  if (result.status === 401) return null;
+  throw new Error(`Couldn't load the profile (API answered ${result.status}).`);
+}

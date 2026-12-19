@@ -1,0 +1,74 @@
+# Local services for Parcelo development.
+#
+#   docker compose up -d      start them
+#   docker compose down       stop them (data is kept in the volume)
+#
+# Postgres stands in for Supabase in development: it holds parcels, rider
+# availability and job offers, where transactions decide who gets what.
+# Mongo here is for tests (pnpm test) and offline work; development normally
+# uses MongoDB Atlas (MONGODB_URI).
+# Redis holds OTP codes, resend cooldowns, rate-limit counters and cached
+# sessions. Mailpit is a fake inbox: every email the app sends in development
+# (OTP codes, password resets) shows up at http://localhost:8025 instead of
+# being delivered.
+name: parcelo
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    ports:
+      # 6390 on this machine, so it doesn't clash with other projects' Redis.
+      - "127.0.0.1:6390:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: parcelo
+      POSTGRES_PASSWORD: parcelo
+      POSTGRES_DB: parcelo
+    ports:
+      # 5440 on this machine, so it doesn't clash with other projects' Postgres.
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "parcelo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    ports:
+      # 27030 on this machine, so it doesn't clash with other projects' MongoDB.
+      - "127.0.0.1:27030:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP: the app sends mail here
+      - "127.0.0.1:8025:8025" # Web inbox
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  postgres-data:
+  redis-data:

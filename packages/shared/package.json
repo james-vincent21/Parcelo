@@ -1,0 +1,20 @@
+{
+  "name": "@parcelo/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rules and types shared by the Parcelo web app and API.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm format:check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^5"
+  }
+}

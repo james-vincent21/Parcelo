@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/docs/parcelo-logo.png" alt="Parcelo UK" width="100%" />
+<img src="apps/web/docs/parcelo-logo.png" alt="Parcelo UK" width="100%" />
 
 **Delivering across the UK.**
 
@@ -23,7 +23,7 @@ with every step visible from booking to the doorstep.
 
 <br />
 
-<img src="frontend/docs/home.jpg" alt="Parcelo home page" width="100%" />
+<img src="apps/web/docs/home.jpg" alt="Parcelo home page" width="100%" />
 
 </div>
 
@@ -39,7 +39,7 @@ with every step visible from booking to the doorstep.
 Standard, fast and on-demand delivery, each with its own Express, Standard or
 On-Demand plan.
 
-<img src="frontend/docs/showcase-services.jpg" alt="Delivery services section" width="100%" />
+<img src="apps/web/docs/showcase-services.jpg" alt="Delivery services section" width="100%" />
 
 </td></tr>
 <tr><td>
@@ -49,7 +49,7 @@ On-Demand plan.
 Book online, the nearest rider is assigned, and the parcel is followed from
 collection to the doorstep, with the rider's details and in-app chat.
 
-<img src="frontend/docs/showcase-ship-track.jpg" alt="Ship and Track section" width="100%" />
+<img src="apps/web/docs/showcase-ship-track.jpg" alt="Ship and Track section" width="100%" />
 
 </td></tr>
 <tr><td>
@@ -59,7 +59,7 @@ collection to the doorstep, with the rider's details and in-app chat.
 Connect a Shopify, WooCommerce, WordPress, Magento or Wix store (or a custom app)
 to book couriers automatically, show live rates at checkout and send tracking links.
 
-<img src="frontend/docs/showcase-business.jpg" alt="Parcelo for Business API section" width="100%" />
+<img src="apps/web/docs/showcase-business.jpg" alt="Parcelo for Business API section" width="100%" />
 
 </td></tr>
 <tr><td>
@@ -69,7 +69,7 @@ to book couriers automatically, show live rates at checkout and send tracking li
 Animated iPhone and Pixel previews with live tracking, rider chat and
 coming-soon App Store and Google Play badges.
 
-<img src="frontend/docs/showcase-mobile-apps.jpg" alt="Mobile apps section" width="100%" />
+<img src="apps/web/docs/showcase-mobile-apps.jpg" alt="Mobile apps section" width="100%" />
 
 </td></tr>
 <tr><td>
@@ -78,7 +78,7 @@ coming-soon App Store and Google Play badges.
 
 Continue with Google, Apple or email, beside live delivery updates.
 
-<img src="frontend/docs/showcase-login.jpg" alt="Log in page" width="100%" />
+<img src="apps/web/docs/showcase-login.jpg" alt="Log in page" width="100%" />
 
 </td></tr>
 <tr><td>
@@ -87,7 +87,7 @@ Continue with Google, Apple or email, beside live delivery updates.
 
 Quick tracking and links to every part of the site, on every page.
 
-<img src="frontend/docs/showcase-footer.jpg" alt="Site footer" width="100%" />
+<img src="apps/web/docs/showcase-footer.jpg" alt="Site footer" width="100%" />
 
 </td></tr>
 </table>
@@ -96,32 +96,58 @@ Quick tracking and links to every part of the site, on every page.
 
 ## ⚡ Quick start
 
-You need **Node.js 20.9+** and **pnpm 10** (`corepack enable` installs the
-right pnpm for you).
+You need **Node.js 22.12+**, **pnpm 10** (`corepack enable` installs the right
+pnpm for you) and **Docker** (for Postgres, MongoDB, Redis and the local mail inbox).
 
 ```bash
-cd frontend
-cp .env.example .env.local   # then fill in the values (see below)
-pnpm install
-pnpm dev                     # → http://localhost:3000
+pnpm install                                  # every app and package, from the repo root
+cp apps/api/.env.example apps/api/.env        # then fill in MongoDB and the auth secret
+cp apps/web/.env.example apps/web/.env.local
+pnpm services:up                              # Postgres, MongoDB, Redis + Mailpit in Docker
+pnpm --filter @parcelo/api db:deploy          # create the Postgres tables
+pnpm --filter @parcelo/api db:seed            # optional: London test riders, customers, parcels
+pnpm dev                                      # web → http://localhost:3000, API → :4000
 ```
 
-| Command         | What it does                                                    |
-| --------------- | --------------------------------------------------------------- |
-| `pnpm dev`      | Development server with hot reload (Turbopack)                  |
-| `pnpm build`    | Production build: every marketing page is prerendered           |
-| `pnpm start`    | Serve the production build                                      |
-| `pnpm check`    | Typecheck + lint + format check. **Run it before every commit** |
-| `pnpm format`   | Format the whole project with Prettier                          |
-| `pnpm lint:fix` | Fix lint problems that can be fixed automatically               |
+Seeded accounts end in `@seed.parcelo.test` and share the password
+`Parcelo-Seed-2026`. The seed refuses to run in production.
+
+Emails sent in development (sign-up codes, password resets) land in the
+Mailpit inbox at **http://localhost:8025**, not in real mailboxes.
+
+| Command (repo root)               | What it does                                                               |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`                        | Web app and API together, with hot reload                                  |
+| `pnpm dev:web`                    | Only the web app                                                           |
+| `pnpm dev:api`                    | Only the API                                                               |
+| `pnpm build`                      | Production build of every app                                              |
+| `pnpm check`                      | Typecheck + lint + format check. **Run it before every commit**            |
+| `pnpm format`                     | Format everything with Prettier                                            |
+| `pnpm services:up`                | Start Postgres, MongoDB, Redis and Mailpit (`services:down` stops them)    |
+| `pnpm --filter @parcelo/api test` | Concurrency and dispatch tests against a throwaway `parcelo_test` database |
 
 ### Environment
 
-| Variable                 | Example                        | Purpose                                  |
-| ------------------------ | ------------------------------ | ---------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`   | `http://localhost:3000`        | Public URL, used for SEO metadata        |
-| `NEXT_PUBLIC_API_URL`    | `http://localhost:4000/api/v1` | The Parcelo API (Node.js + Express)      |
-| `NEXT_PUBLIC_SOCKET_URL` | `http://localhost:4000`        | Live status updates and chat (Socket.IO) |
+**API** (`apps/api/.env`, see [`.env.example`](apps/api/.env.example)):
+
+| Variable                                   | Purpose                                          |
+| ------------------------------------------ | ------------------------------------------------ |
+| `BETTER_AUTH_SECRET`                       | Signs sessions. 32+ random characters            |
+| `BETTER_AUTH_URL`                          | Public URL the browser uses for auth             |
+| `MONGODB_URI`, `MONGODB_DB`                | Users, sessions, rider locations, chat, history  |
+| `DATABASE_URL`                             | Postgres: parcels, riders, offers, prices        |
+| `ADMIN_EMAILS`                             | Comma list of staff emails (get the admin panel) |
+| `REDIS_URL`                                | OTP codes, cooldowns, rate limits, session cache |
+| `SMTP_*`, `MAIL_FROM`                      | Where emails are sent from                       |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turns on "Continue with Google" (optional)       |
+
+**Web** (`apps/web/.env.local`):
+
+| Variable                 | Purpose                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`   | Public URL, used for SEO metadata                         |
+| `NEXT_PUBLIC_SOCKET_URL` | Socket.IO origin (the API in dev; the site in production) |
+| `API_ORIGIN`             | Where the web server forwards `/api/*` (server-side only) |
 
 > `NEXT_PUBLIC_*` values are shipped to the browser. Never put secrets in them.
 
@@ -242,6 +268,39 @@ flowchart TB
 | Data     | SQL for transactional data, MongoDB for chat and tracking events |
 | Mobile   | Native iOS and Android apps (coming soon)                        |
 
+### Two databases, one judge
+
+**Postgres decides; MongoDB proposes.** MongoDB finds the riders near a
+pickup (a `2dsphere` index on their last location). Postgres decides who gets
+the job, in one transaction, so two riders can never get the same parcel and
+one rider never gets two.
+
+| Postgres (`parcelo` schema, Prisma)         | MongoDB (native driver)                        |
+| ------------------------------------------- | ---------------------------------------------- |
+| parcels, their status, assignment           | users and sessions (Better Auth)               |
+| riders' state (offline / available / busy)  | rider locations (live GPS or a fixed postcode) |
+| job offers (30 s, or 2 min at a fixed spot) | status history, chat, support, sign-in log     |
+| prices                                      |                                                |
+
+Rules every change follows:
+
+- **Every UPDATE names the state it moves from** (`where status = 'PENDING'`).
+  If nothing matched, someone else got there first. Postgres also refuses an
+  illegal status move with a trigger.
+- **Lock order is always parcel → offer → rider.** Never the other way round,
+  so two transactions can't deadlock.
+- **Only newer locations win.** A late GPS reading never overwrites a newer one.
+- **No one waits forever.** The search widens from 3 km to 5 km at 2 minutes and
+  10 km at 5 minutes; at 10 minutes staff and the customer are told. Riders
+  who have waited longer get a head start, so no rider starves either.
+
+Riders are matched by **live GPS** by default: their dashboard sends their
+location every 10 seconds and keeps the screen awake. If the GPS goes quiet
+(phone locked, page closed) their last point still counts for 5 minutes, with
+new jobs emailed and 2 minutes to accept. Riders who can't keep the page open
+can wait at a postcode instead. They choose how long they're online; when the
+time is up they go offline by themselves and get an email.
+
 ---
 
 ## 🌐 The web app
@@ -250,23 +309,27 @@ This repository holds the Parcelo web app: the public site, tracking and
 account access.
 
 <p align="center">
-<img src="frontend/docs/home-mobile.jpg" alt="Home page on a phone" width="300" />
+<img src="apps/web/docs/home-mobile.jpg" alt="Home page on a phone" width="300" />
 <br />
 <sub><b>Fully responsive</b>: phone to desktop</sub>
 </p>
 
 ### Pages
 
-| Route             | Page                                                                 | Status |
-| ----------------- | -------------------------------------------------------------------- | :----: |
-| `/`               | Home: hero with tracking, services, Ship & Track, business API, apps |   ✅   |
-| `/ship-and-track` | How sending and tracking work, status guide, FAQ                     |   ✅   |
-| `/login`          | Log in with Google, Apple or email                                   |   ✅   |
-| `/register`       | Create an account                                                    |   ✅   |
-| `/track?code=…`   | Tracking result for a parcel                                         |   🔜   |
-| `/rates`          | Rate calculator                                                      |   🔜   |
-| `/business`       | Logistics solutions for businesses                                   |   🔜   |
-| `/contact`        | Contact and support                                                  |   🔜   |
+| Route              | Page                                                                 | Status |
+| ------------------ | -------------------------------------------------------------------- | :----: |
+| `/`                | Home: hero with tracking, services, Ship & Track, business API, apps |   ✅   |
+| `/ship-and-track`  | How sending and tracking work, status guide, FAQ                     |   ✅   |
+| `/login`           | Log in with Google or email; lands on the account's own home         |   ✅   |
+| `/register`        | Sign up as a Customer or Rider (`?as=rider`), Google or email        |   ✅   |
+| `/verify-email`    | Enter the 6-character code sent after sign-up                        |   ✅   |
+| `/forgot-password` | Reset a password with an emailed code                                |   ✅   |
+| `/profile`         | Your account: photo, details, sign-in methods, parcels               |   ✅   |
+| `/rider`           | Rider dashboard: approval status, go online, jobs (riders only)      |   ✅   |
+| `/track?code=…`    | Tracking result for a parcel                                         |   🔜   |
+| `/rates`           | Rate calculator                                                      |   🔜   |
+| `/business`        | Logistics solutions for businesses                                   |   🔜   |
+| `/contact`         | Contact and support                                                  |   🔜   |
 
 ✅ live in this repo · 🔜 page in place, content and API wiring next
 
@@ -282,28 +345,106 @@ account access.
 
 ---
 
+## 🚀 Deploy (VPS)
+
+Production runs on one Ubuntu VPS at **https://www.parcelo.uk**: nginx in front,
+the web app on `127.0.0.1:3000` and the API + Socket.IO on `127.0.0.1:4000`
+(pm2 keeps both running), Redis on the server, MongoDB Atlas and Supabase as
+the databases.
+
+```bash
+deploy/push.sh     # copy this working copy to the server, build, restart
+```
+
+- The code goes over rsync; `.env` files never leave your computer. The server
+  keeps its own secrets in `/var/www/parcelo/apps/api/.env` (`NODE_ENV=production`,
+  `WEB_ORIGIN` and `BETTER_AUTH_URL` = `https://www.parcelo.uk`, local Redis).
+- HTTPS is from Let's Encrypt. Until `parcelo.uk` and `www.parcelo.uk` point at
+  the server, a timer retries every 10 minutes; then `http://` and `parcelo.uk`
+  redirect to `https://www.parcelo.uk`.
+- Google sign-in needs `https://www.parcelo.uk/api/auth/callback/google` as an
+  authorised redirect URI in Google Cloud.
+- On the server: `pm2 ls`, `pm2 logs parcelo-api`, `cat /root/parcelo-deploy.log`.
+
+---
+
 ## 🗂 Project structure
 
+A pnpm monorepo: two apps and the code they share.
+
 ```
-frontend/
+parcelo/
+├── apps/
+│   ├── web/                   # Next.js site (this README's screenshots)
+│   └── api/                   # Express API: auth, users, riders (parcels next)
+├── packages/
+│   └── shared/                # Rules and types both apps use (OTP format, roles, profile shape)
+├── deploy/                    # VPS deploy: push.sh (from your computer), vps-deploy.sh (on the server), pm2 config
+└── docker-compose.yml         # Redis + Mailpit for local development
+```
+
+### `apps/api`
+
+```
+assets/email/                  # Logo and animated hero GIFs sent inside emails
+src/
+├── server.ts                  # Start-up: connect MongoDB + Redis, listen, shut down cleanly
+├── app.ts                     # Express app: security headers, CORS, logging, routes
+├── config/env.ts              # Every setting, validated at start-up (zod)
+├── lib/                       # logger, mongo, redis, mailer, email layout, HttpError
+├── middleware/                # client IP, 404 and error handler
+└── modules/
+    ├── auth/                  # Better Auth: email + password, Google, OTP, rate limits
+    ├── users/                 # GET /api/v1/users/me
+    ├── riders/                # GET /api/v1/riders/me (riders only)
+    └── health/                # GET /health
+```
+
+**Auth at a glance**
+
+- **Passwords** are hashed with **argon2id** before anything is saved, and a
+  pre-save check refuses any account write whose password isn't an argon2id hash.
+- **Codes** (sign-up verification, password reset) are 6 characters from capital
+  letters and digits without look-alikes, always mixing both (e.g. `A7K3P9`),
+  valid for 10 minutes, 5 tries each. They live only in **Redis**, stored hashed.
+- **Emails** use one branded layout (`apps/api/src/lib/email`): the Parcelo logo,
+  an animated hero GIF, and a phone-friendly table layout. Codes come in their
+  own email; a "welcome, account created" email (customer or rider version)
+  follows email verification or a Google sign-up. Images travel inside the
+  email (`apps/api/assets/email`), so nothing needs hosting; the server checks
+  they're there when it starts.
+- **Resend cooldown:** 60 seconds between codes to the same email, at most 5 an
+  hour. **Rate limits** per IP on sign-in, sign-up and every code endpoint.
+- **Sessions** are httpOnly cookies, kept in MongoDB and cached in Redis.
+- **Roles:** sign-up asks Customer or Rider (email or Google; for Google the
+  choice rides through the OAuth state). `role` can't be set by clients, so no
+  one can sign up as an admin. New riders start as `pending` approval. Logging
+  in asks nothing: the account's role sends riders to `/rider` and customers to
+  `/profile`. API routes guard roles with `requireRole("rider")`.
+
+### `apps/web`
+
+```
+apps/web/
 ├── docs/                      # Screenshots for this README
 ├── public/                    # Images and brand assets (public/brand/parcelo-mark.png)
 └── src/
     ├── app/                   # Routes only: thin files that compose modules
     │   ├── (marketing)/       # Public site, shares header + footer
-    │   ├── layout.tsx         # Root: font, metadata, skip link
+    │   ├── layout.tsx         # Root: font, metadata, skip link, toasts
     │   ├── globals.css        # Design tokens, keyframes, scroll-reveal rules
     │   └── icon.png           # Favicon (the Parcelo mark)
     ├── modules/               # One folder per feature
     │   ├── landing/           # Home page sections
     │   ├── ship-track/        # Ship & Track page and tracking preview
-    │   └── auth/              # Log in / sign up
+    │   ├── auth/              # Log in, sign up, verify email, reset password
+    │   └── account/           # Profile page
     ├── components/
     │   ├── ui/                # Building blocks: Button, Container
-    │   ├── layout/            # Header, footer, logo, mobile menu
-    │   └── shared/            # Reveal, brand logos, badge icons
+    │   ├── layout/            # Header, footer, logo, mobile menu, account button
+    │   └── shared/            # Reveal, brand logos, badge icons, avatar, toaster
     ├── config/                # site, env, routes, navigation
-    └── lib/                   # Framework-free helpers (cn, API client)
+    └── lib/                   # auth client, server API helper, cn
 ```
 
 Each module looks like this:
