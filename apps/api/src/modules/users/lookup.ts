@@ -150,6 +150,31 @@ export async function setRiderStatus(id: string, status: RiderStatus): Promise<v
   );
 }
 
+/** Every staff account, oldest first. */
+export async function listAdmins(): Promise<UserCard[]> {
+  const docs = await users()
+    .find({ role: "admin" }, { projection: PROJECTION })
+    .sort({ _id: 1 })
+    .limit(200)
+    .toArray();
+  return docs.map(toCard);
+}
+
+/**
+ * Makes an account staff, or a customer again. Staff only; sessions are
+ * ended separately (the session caches the role).
+ */
+export async function setAdmin(id: string, admin: boolean): Promise<void> {
+  await users().updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: admin
+        ? { role: "admin", riderStatus: null, updatedAt: new Date() }
+        : { role: "customer", riderStatus: null, updatedAt: new Date() },
+    },
+  );
+}
+
 /** How many accounts there are, for the admin "new users" badge. */
 export function countUsers(): Promise<number> {
   return users().estimatedDocumentCount();

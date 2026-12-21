@@ -55,7 +55,11 @@ export type {
 } from "./parcels";
 export { SUPPORT_MAX_LENGTH } from "./admin";
 export type {
+  AddAdminResult,
   AdminApiKey,
+  AdminInvite,
+  AdminTeam,
+  AdminTeamMember,
   ApiMode,
   AdminUser,
   AuthEvent,

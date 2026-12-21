@@ -190,7 +190,7 @@ export async function setStatus(riderId: string, status: RiderStatus): Promise<v
 }
 
 /** A free rider goes offline now; one on a job finishes it first. */
-async function takeOffline(riderId: string) {
+export async function takeOffline(riderId: string) {
   const result = await goOffline(riderId);
   if (result.ok) await clearLocation(riderId);
   if (result.withdrawnParcelId) kickDispatch();

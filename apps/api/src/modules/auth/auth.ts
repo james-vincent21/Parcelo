@@ -7,6 +7,7 @@ import { env, googleAuth, isProduction } from "../../config/env";
 import { logger } from "../../lib/logger";
 import { sendMailInBackground } from "../../lib/mailer";
 import { db, mongoClient } from "../../lib/mongo";
+import { deleteAdminInvite, hasAdminInvite } from "../users/admin-invites";
 import { authStorage } from "../../lib/redis";
 import { CLIENT_IP_HEADER } from "../../middleware/client-ip";
 import { existingAccountEmail, otpEmail, welcomeEmail } from "./emails";
@@ -115,9 +116,11 @@ export const auth = betterAuth({
       create: {
         // Email sign-ups send the choice in the body; Google sign-ups carry
         // it through the OAuth state.
-        // Emails in ADMIN_EMAILS become staff, whatever they picked.
+        // Emails in ADMIN_EMAILS, or invited by staff (Admin -> Admins),
+        // become staff, whatever they picked.
         before: async (user, ctx) => {
-          if (env.ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+          const email = user.email.toLowerCase();
+          if (env.ADMIN_EMAILS.includes(email) || (await hasAdminInvite(email))) {
             return { data: { ...user, role: "admin", riderStatus: null } };
           }
           const { role, riderStatus } = await roleForNewUser(
@@ -129,6 +132,12 @@ export const auth = betterAuth({
         // Email sign-ups get the welcome email after verifying instead.
         after: async (user) => {
           authActivity(); // a new account: the admin users list updates
+          // An invitation works once.
+          if ((user as { role?: string }).role === "admin") {
+            deleteAdminInvite(user.email).catch((error: unknown) =>
+              logger.error({ err: error }, "Couldn't remove a used admin invitation"),
+            );
+          }
           if (user.emailVerified) sendMailInBackground(welcomeEmail(user as WelcomeUser));
         },
       },

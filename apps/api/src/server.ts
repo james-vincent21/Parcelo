@@ -11,7 +11,7 @@ import { ensureLocationIndexes, startDispatcher, stopDispatcher } from "./module
 import { attachRealtime, closeRealtime } from "./modules/realtime";
 import { ensureSupportIndexes } from "./modules/support";
 import { ensureTrackingIndexes } from "./modules/tracking";
-import { promoteAdmins } from "./modules/users";
+import { ensureAdminInviteIndexes, promoteAdmins } from "./modules/users";
 
 async function main() {
   // Fail fast: stop now if the email images are missing, and don't take
@@ -24,6 +24,7 @@ async function main() {
     ensureChatIndexes(),
     ensureSupportIndexes(),
     ensureAuthEventIndexes(),
+    ensureAdminInviteIndexes(),
   ]);
 
   const promoted = await promoteAdmins(env.ADMIN_EMAILS);

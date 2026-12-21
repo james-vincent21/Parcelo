@@ -85,3 +85,33 @@ export type AdminApiKey = {
 
 /** POST /api/v1/admin/api-keys: the Client Secret and webhook secret, shown this once. */
 export type CreatedApiKey = AdminApiKey & { clientSecret: string; webhookSecret: string };
+
+/** GET /api/v1/admin/team: one Parcelo staff account. */
+export type AdminTeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  lastLoginAt: string | null;
+  /** Set by the server's ADMIN_EMAILS: can't be removed from the panel. */
+  fromConfig: boolean;
+  /** The admin looking at the list. */
+  you: boolean;
+};
+
+/** An invitation to join staff, for an email with no account yet. */
+export type AdminInvite = {
+  email: string;
+  invitedBy: string | null;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type AdminTeam = { admins: AdminTeamMember[]; invites: AdminInvite[] };
+
+/**
+ * POST /api/v1/admin/team { email }: an existing account is made staff at
+ * once ("promoted"); an email with no account gets an invitation ("invited").
+ * Either way the person is emailed.
+ */
+export type AddAdminResult = { result: "promoted" | "invited"; email: string };

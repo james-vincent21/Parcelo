@@ -27,6 +27,7 @@ import {
   unban,
   users,
 } from "./admin.service";
+import { addAdmin, cancelInvite, removeAdmin, team } from "./team";
 
 /** /api/v1/admin: Parcelo staff only. */
 export const adminRouter = Router();
@@ -211,3 +212,24 @@ adminRouter.put("/api-keys/:id/webhook", async (req, res) => {
 adminRouter.post("/api-keys/:id/revoke", async (req, res) =>
   send(res, await revokeApiKey(keyId(req.params.id))),
 );
+
+/* Staff: who's an admin, and adding or removing them by email. */
+
+adminRouter.get("/team", async (_req, res) => send(res, await team(adminId(res))));
+
+/** POST { email }: an existing account becomes an admin; otherwise the email is invited. */
+adminRouter.post("/team", async (req, res) => {
+  const added = await addAdmin(staff(res), req.body?.email);
+  res.status(201);
+  send(res, added);
+});
+
+adminRouter.delete("/team/invites/:email", async (req, res) => {
+  await cancelInvite(req.params.email as string);
+  res.status(204).end();
+});
+
+adminRouter.delete("/team/:id", async (req, res) => {
+  await removeAdmin(staff(res), req.params.id as string);
+  res.status(204).end();
+});

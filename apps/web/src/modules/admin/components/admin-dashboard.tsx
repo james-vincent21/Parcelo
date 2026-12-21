@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   Package,
   PoundSterling,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -29,10 +30,11 @@ import { ParcelsTab } from "./parcels-tab";
 import { PricingTab } from "./pricing-tab";
 import { RidersTab } from "./riders-tab";
 import { SupportTab } from "./support-tab";
+import { TeamTab } from "./team-tab";
 import { UsersTab } from "./users-tab";
 
 export type Tab =
-  "overview" | "parcels" | "riders" | "users" | "logins" | "pricing" | "api" | "support";
+  "overview" | "parcels" | "riders" | "users" | "logins" | "pricing" | "api" | "team" | "support";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -42,6 +44,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "logins", label: "Sign-ins", icon: KeyRound },
   { id: "pricing", label: "Pricing & area", icon: PoundSterling },
   { id: "api", label: "API", icon: Code },
+  { id: "team", label: "Admins", icon: ShieldCheck },
   { id: "support", label: "Support", icon: LifeBuoy },
 ];
 
@@ -151,6 +154,7 @@ export function AdminDashboard({ me }: { me: Profile }) {
         {tab === "logins" && <LoginsTab />}
         {tab === "pricing" && <PricingTab />}
         {tab === "api" && <ApiKeysTab />}
+        {tab === "team" && <TeamTab />}
         {tab === "support" && <SupportTab />}
       </div>
     </div>

@@ -23,7 +23,7 @@ const testEnv = {
   SMTP_PORT: "1025",
   SMTP_SECURE: "false",
   MAIL_FROM: "Parcelo <test@parcelo.test>",
-  ADMIN_EMAILS: "",
+  ADMIN_EMAILS: "boss@parcelo.test",
 };
 
 export default defineConfig({
