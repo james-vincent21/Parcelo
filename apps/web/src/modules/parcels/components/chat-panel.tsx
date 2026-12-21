@@ -157,11 +157,14 @@ export function ChatPanel({
                 {message.body}
               </div>
               <span className="mt-0.5 px-1 text-[11px] text-navy-900/45">
-                {mine
-                  ? "You"
-                  : message.senderRole === "admin"
-                    ? `${message.senderName} (Parcelo)`
-                    : message.senderName}{" "}
+                {message.partnerFrom
+                  ? // Sent from a partner's app (Partner API): who on their side wrote it.
+                    `${message.senderName} · ${message.partnerFrom === "customer" ? "Customer" : "Pickup"}`
+                  : mine
+                    ? "You"
+                    : message.senderRole === "admin"
+                      ? `${message.senderName} (Parcelo)`
+                      : message.senderName}{" "}
                 · {formatTime(message.at)}
               </span>
             </div>

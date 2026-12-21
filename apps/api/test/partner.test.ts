@@ -7,9 +7,10 @@ import { createApp } from "../src/app";
 import { closeMongo } from "../src/lib/mongo";
 import { closePostgres } from "../src/lib/prisma";
 import { closeRedis } from "../src/lib/redis";
-import { dispatchOnce, saveLocation } from "../src/modules/dispatch";
+import { sendMessage } from "../src/modules/chat";
+import { dispatchOnce, goOnline, saveLocation } from "../src/modules/dispatch";
 import { listParcels } from "../src/modules/parcels";
-import { createApiKey, revokeApiKey, signPayload } from "../src/modules/partner";
+import { createApiKey, revokeApiKey, SANDBOX_REPLY_MS, signPayload } from "../src/modules/partner";
 import { connectAll, db, INPUT, LONDON, onlineRiders, prisma, redis, resetAll } from "./helpers";
 
 /**
@@ -38,7 +39,13 @@ beforeEach(async () => {
   await users().insertMany([
     { _id: customerId, name: "Foodli Ltd", email: "ops@foodli.test", role: "customer" },
     { _id: otherCustomerId, name: "Other Shop", email: "hi@other.test", role: "customer" },
-    { _id: riderId, name: "Rae Rider", email: "rae@rider.test", role: "rider" },
+    {
+      _id: riderId,
+      name: "Rae Rider",
+      email: "rae@rider.test",
+      role: "rider",
+      phone: "07700 900111",
+    },
   ]);
   // The geocoder reads its cache first, so no test calls postcodes.io.
   for (const place of [LONDON.pickup, LONDON.drop]) {
@@ -75,6 +82,22 @@ async function call(path: string, creds: Creds, init: { method?: string; body?: 
 }
 
 const order = (externalRef?: string) => ({ ...INPUT, ...(externalRef && { externalRef }) });
+
+/** A local server standing in for the partner's webhook endpoint. */
+async function hookServer() {
+  const received: { headers: Record<string, unknown>; body: string }[] = [];
+  const hook = createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      received.push({ headers: req.headers, body });
+      res.end("ok");
+    });
+  }).listen(0);
+  await new Promise((resolve) => hook.once("listening", resolve));
+  const url = `http://127.0.0.1:${(hook.address() as AddressInfo).port}/parcelo`;
+  return { received, url, close: () => new Promise((resolve) => hook.close(resolve)) };
+}
 
 describe("credentials", () => {
   it("nobody gets in without a Client ID and Secret staff made", async () => {
@@ -363,21 +386,6 @@ describe("partner chat", () => {
 });
 
 describe("webhooks", () => {
-  async function hookServer() {
-    const received: { headers: Record<string, unknown>; body: string }[] = [];
-    const hook = createServer((req, res) => {
-      let body = "";
-      req.on("data", (chunk) => (body += chunk));
-      req.on("end", () => {
-        received.push({ headers: req.headers, body });
-        res.end("ok");
-      });
-    }).listen(0);
-    await new Promise((resolve) => hook.once("listening", resolve));
-    const url = `http://127.0.0.1:${(hook.address() as AddressInfo).port}/parcelo`;
-    return { received, url, close: () => new Promise((resolve) => hook.close(resolve)) };
-  }
-
   it("sends a signed status change when the partner's parcel is cancelled", async () => {
     const hook = await hookServer();
     try {
@@ -418,6 +426,183 @@ describe("webhooks", () => {
       const steps = hook.received.map((r) => JSON.parse(r.body).data.parcel.status);
       expect(steps).toEqual(["ASSIGNED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"]);
       expect(JSON.parse(hook.received[0]!.body).data.parcel.test).toBe(true);
+    } finally {
+      await hook.close();
+    }
+  });
+});
+
+describe("chat", () => {
+  /** Books a live parcel and puts the real rider (Rae) on the job. */
+  async function liveJob(made: Creds, externalRef: string) {
+    const { json } = await call("/parcels", made, { method: "POST", body: order(externalRef) });
+    const rider = riderId.toHexString();
+    await goOnline(rider, new Date(Date.now() + 8 * 3600_000));
+    await prisma.parcel.update({
+      where: { id: json.data.id },
+      data: { status: "ASSIGNED", riderId: rider, assignedAt: new Date() },
+    });
+    return json.data as { id: string; trackingCode: string };
+  }
+  const rae = { id: riderId.toHexString(), role: "rider" as const, name: "Rae Rider" };
+  const fromKitchen = {
+    body: "  Ring the side door, please.  ",
+    from: "sender",
+    name: "Nani's Kitchen",
+  };
+
+  it("lets the partner write to the rider, labelled, and read the conversation", async () => {
+    const made = await newKey();
+    const parcel = await liveJob(made, "FD-C1");
+
+    const sent = await call("/parcels/FD-C1/messages", made, { method: "POST", body: fromKitchen });
+    expect(sent.status).toBe(201);
+    expect(sent.json.data).toMatchObject({
+      trackingCode: parcel.trackingCode,
+      externalRef: "FD-C1",
+      from: "sender",
+      name: "Nani's Kitchen",
+      body: "Ring the side door, please.",
+    });
+    expect(JSON.stringify(sent.json.data)).not.toContain(customerId.toHexString());
+
+    // The rider sees it in the normal chat, labelled as the pickup side.
+    const stored = await db.collection("chat_messages").findOne({ parcelId: parcel.id });
+    expect(stored).toMatchObject({ senderRole: "customer", partnerFrom: "sender" });
+
+    await sendMessage(rae, parcel.id, "Outside now");
+    const all = await call(`/parcels/${parcel.trackingCode}/messages`, made);
+    expect(all.json.data.map((m: { from: string }) => m.from)).toEqual(["sender", "rider"]);
+    expect(all.json.data[1]).toMatchObject({ name: "Rae Rider", body: "Outside now" });
+
+    const newer = await call(`/parcels/FD-C1/messages?after=${sent.json.data.id}`, made);
+    expect(newer.json.data.map((m: { body: string }) => m.body)).toEqual(["Outside now"]);
+    expect((await call("/parcels/FD-C1/messages?after=nope", made)).status).toBe(400);
+
+    // While the job is on, the partner can offer a "call rider" button.
+    expect((await call("/parcels/FD-C1", made)).json.data.rider.phone).toBe("07700 900111");
+  });
+
+  it("is only for the partner's own parcels", async () => {
+    const made = await newKey();
+    const other = await newKey("hi@other.test");
+    const parcel = await liveJob(made, "FD-C2");
+    await sendMessage(rae, parcel.id, "Hello");
+
+    expect((await call(`/parcels/${parcel.trackingCode}/messages`, other)).status).toBe(404);
+    const posted = await call(`/parcels/${parcel.trackingCode}/messages`, other, {
+      method: "POST",
+      body: fromKitchen,
+    });
+    expect(posted.status).toBe(404);
+    expect(await db.collection("chat_messages").countDocuments()).toBe(1);
+  });
+
+  it("is closed before a rider takes the job and after it ends", async () => {
+    const made = await newKey();
+    await call("/parcels", made, { method: "POST", body: order("FD-C3") });
+    const early = await call("/parcels/FD-C3/messages", made, {
+      method: "POST",
+      body: fromKitchen,
+    });
+    expect(early.status).toBe(409);
+    expect(early.json.error.code).toBe("CHAT_CLOSED");
+
+    const parcel = await liveJob(made, "FD-C4");
+    await prisma.parcel.update({
+      where: { id: parcel.id },
+      data: { status: "PICKED_UP", pickedUpAt: new Date() },
+    });
+    await prisma.parcel.update({
+      where: { id: parcel.id },
+      data: { status: "IN_TRANSIT", inTransitAt: new Date() },
+    });
+    await prisma.parcel.update({
+      where: { id: parcel.id },
+      data: { status: "DELIVERED", deliveredAt: new Date() },
+    });
+    const late = await call("/parcels/FD-C4/messages", made, { method: "POST", body: fromKitchen });
+    expect(late.json.error.code).toBe("CHAT_CLOSED");
+    // Still readable afterwards.
+    expect((await call("/parcels/FD-C4/messages", made)).status).toBe(200);
+  });
+
+  it("checks the message", async () => {
+    const made = await newKey();
+    await liveJob(made, "FD-C5");
+    const post = (body: unknown) => call("/parcels/FD-C5/messages", made, { method: "POST", body });
+    expect((await post({ ...fromKitchen, body: "   " })).json.error).toMatchObject({
+      code: "INVALID_MESSAGE",
+    });
+    expect((await post({ ...fromKitchen, body: "x".repeat(1001) })).json.error.message).toContain(
+      "body",
+    );
+    expect((await post({ ...fromKitchen, from: "rider" })).json.error.message).toContain("from");
+    expect((await post({ ...fromKitchen, name: "" })).json.error.message).toContain("name");
+  });
+
+  it("allows 30 messages a minute per parcel", async () => {
+    const made = await newKey();
+    await liveJob(made, "FD-C6");
+    for (let i = 0; i < 30; i++) {
+      const ok = await call("/parcels/FD-C6/messages", made, { method: "POST", body: fromKitchen });
+      expect(ok.status).toBe(201);
+    }
+    const over = await call("/parcels/FD-C6/messages", made, { method: "POST", body: fromKitchen });
+    expect(over.status).toBe(429);
+    expect(over.json.error.code).toBe("TOO_MANY_MESSAGES");
+  });
+
+  it("sends the rider's messages to the partner as signed webhooks, not its own", async () => {
+    const hook = await hookServer();
+    try {
+      const made = await newKey("ops@foodli.test", "LIVE", hook.url);
+      const parcel = await liveJob(made, "FD-C7");
+      await call("/parcels/FD-C7/messages", made, { method: "POST", body: fromKitchen });
+      await sendMessage(rae, parcel.id, "Five minutes away");
+
+      await expect.poll(() => hook.received.length, { timeout: 5_000 }).toBe(1);
+      const [{ headers, body }] = hook.received as [(typeof hook.received)[number]];
+      const event = JSON.parse(body);
+      expect(event.type).toBe("parcel.message_created");
+      expect(event.data.message).toMatchObject({
+        from: "rider",
+        name: "Rae Rider",
+        body: "Five minutes away",
+        externalRef: "FD-C7",
+      });
+      expect(event.data.parcel.trackingCode).toBe(parcel.trackingCode);
+      const t = Number(String(headers["parcelo-signature"]).match(/^t=(\d+),/)?.[1]);
+      expect(headers["parcelo-signature"]).toBe(signPayload(made.webhookSecret, body, t));
+    } finally {
+      await hook.close();
+    }
+  });
+
+  it("in the sandbox, the test rider answers, and the answer comes as a webhook", async () => {
+    const hook = await hookServer();
+    try {
+      const test = await newKey("ops@foodli.test", "TEST", hook.url);
+      const { json } = await call("/parcels", test, { method: "POST", body: order("FD-C8") });
+      await call(`/parcels/${json.data.trackingCode}/simulate`, test, { method: "POST" });
+      const before = hook.received.length; // the ASSIGNED status change
+
+      const sent = await call("/parcels/FD-C8/messages", test, {
+        method: "POST",
+        body: { body: "Is it on its way?", from: "customer", name: "Ayesha" },
+      });
+      expect(sent.status).toBe(201);
+
+      await expect
+        .poll(() => hook.received.length, { timeout: SANDBOX_REPLY_MS + 5_000 })
+        .toBe(before + 1);
+      const event = JSON.parse(hook.received.at(-1)!.body);
+      expect(event.type).toBe("parcel.message_created");
+      expect(event.data.message).toMatchObject({ from: "rider", name: "Test Rider" });
+      expect(event.data.parcel.test).toBe(true);
+
+      const all = await call("/parcels/FD-C8/messages", test);
+      expect(all.json.data.map((m: { from: string }) => m.from)).toEqual(["customer", "rider"]);
     } finally {
       await hook.close();
     }

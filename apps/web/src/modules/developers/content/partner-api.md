@@ -82,12 +82,12 @@ An error has an HTTP status and a stable `code` you can branch on. The `message`
 | ------ | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | 400    | `INVALID_PARCEL`, `INVALID_QUOTE`, `INVALID_STATUS` | A field is missing or wrong. The message names the field, e.g. `weightGrams: …`.     |
 | 400    | `BAD_JSON`                                          | The body isn't valid JSON.                                                           |
+| 400    | `INVALID_MESSAGE`, `INVALID_AFTER`                  | Chat input is invalid, or `after` is not a message ID.                               |
 | 401    | `CREDENTIALS_MISSING`                               | The Client ID or Client Secret wasn't sent.                                          |
 | 401    | `CREDENTIALS_INVALID`                               | The Client ID or Client Secret is wrong, or the credentials were revoked.            |
 | 403    | `API_ACCESS_SUSPENDED`                              | Parcelo suspended the account. Contact Parcelo.                                      |
 | 403    | `TEST_MODE_ONLY`                                    | That endpoint only works with test credentials.                                      |
 | 404    | `NOT_FOUND`                                         | No such parcel for these credentials.                                                |
-| 400    | `INVALID_MESSAGE`, `INVALID_AFTER`                  | Chat input is invalid, or `after` is not a message ID.                               |
 | 409    | `CONFLICT`                                          | Too late: the rider has already collected the parcel, or it has no next step.        |
 | 409    | `CHAT_CLOSED`                                       | Chat requires an assigned rider and an unfinished parcel.                            |
 | 422    | `POSTCODE_NOT_FOUND`                                | Parcelo couldn't find that postcode or area.                                         |
@@ -188,6 +188,8 @@ If no rider accepts within about 10 minutes, Parcelo staff are alerted and can a
 | `GET`  | `/parcels/{ref}`          | Gets one parcel.                                                |
 | `POST` | `/parcels/{ref}/cancel`   | Cancels a parcel.                                               |
 | `POST` | `/parcels/{ref}/simulate` | Test credentials only: moves a sandbox parcel to its next step. |
+| `GET`  | `/parcels/{ref}/messages` | Reads the parcel's chat with its rider.                         |
+| `POST` | `/parcels/{ref}/messages` | Writes to the rider as your customer or your pickup side.       |
 
 `{ref}` is either the tracking code (`PCL-78BSV2`) or your own `externalRef` (`FOODLI-1001`).
 
@@ -347,7 +349,7 @@ curl "https://www.parcelo.uk/api/partner/v1/parcels/FOODLI-1001/messages?after=6
 }
 ```
 
-`from` is `customer` (the receiver), `sender` (the pickup side), `rider`, or `staff`. Message objects contain no internal user IDs.
+`from` is `customer` (the receiver), `sender` (the pickup side), `rider`, or `staff`. Message objects contain no internal user IDs. Up to 500 messages are returned; an `after` that isn't a message `id` answers `400 INVALID_AFTER`.
 
 ### `POST /parcels/{ref}/messages`
 
@@ -361,7 +363,13 @@ curl -X POST https://www.parcelo.uk/api/partner/v1/parcels/FOODLI-1001/messages 
   -d '{ "body": "Please call on arrival", "from": "sender", "name": "Nani\u0027s Kitchen" }'
 ```
 
-The response is **`201 Created`** with a `data` message containing `id`, `trackingCode`, `externalRef`, `from`, `name`, `body`, and ISO `at`.
+| Field  | Type   | Required | Rules                                                                                                        |
+| ------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `body` | string | Yes      | The message. Trimmed, then 1–1000 characters.                                                                |
+| `from` | string | Yes      | `customer` (the person receiving the parcel) or `sender` (the pickup side).                                  |
+| `name` | string | Yes      | 1–60 characters. Shown to the rider, e.g. `Ayesha` or `Nani's Kitchen`, with a "Customer" or "Pickup" label. |
+
+The response is **`201 Created`** with a `data` message containing `id`, `trackingCode`, `externalRef`, `from`, `name`, `body`, and ISO `at`. A wrong field answers `400 INVALID_MESSAGE`, and the message names the field, e.g. `name: …`.
 
 Chat is open only while a rider is assigned and the parcel is unfinished. Messages are trimmed and must contain 1–1000 characters. Each parcel allows 30 partner messages per minute. Test parcels open chat after `/simulate` assigns the Test Rider; that rider sends a canned reply so the full round trip can be tested.
 
@@ -423,12 +431,7 @@ Rider and staff chat events use `parcel.message_created`:
       "body": "Got it, thanks! (Automatic reply from the sandbox rider.)",
       "at": "2026-12-20T12:02:00.000Z"
     },
-    "parcel": {
-      "trackingCode": "PCL-7F3K92",
-      "externalRef": "FOODLI-1001",
-      "status": "ASSIGNED",
-      "test": true
-    }
+    "parcel": { …the full parcel object, as in parcel.status_changed… }
   }
 }
 ```
