@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { LoaderCircle, Mail, Phone, User } from "lucide-react";
 import { toast } from "react-toastify";
 import { PASSWORD, type SignupRole } from "@parcelo/shared";
+import { Logo } from "@/components/layout/logo";
 import { AppleLogo, GoogleLogo } from "@/components/shared";
 import { routes } from "@/config/routes";
 import { authClient } from "@/lib/auth-client";
@@ -199,6 +200,10 @@ export function AuthPanel({
 
   return (
     <AuthCard>
+      <div className="mb-7 flex justify-center">
+        <Logo imageClassName="h-14 w-auto sm:h-16" />
+      </div>
+
       {/* Mode switch with a sliding pill */}
       <div className="relative grid grid-cols-2 rounded-full bg-cool-grey p-1 ring-1 ring-navy-900/5">
         <span

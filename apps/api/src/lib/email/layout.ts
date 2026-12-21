@@ -143,7 +143,7 @@ export function emailLayout(input: LayoutInput): { html: string; images: InlineI
 
         <tr><td align="center" style="padding:28px 32px 22px;">
           <a href="${webUrl("/")}" style="text-decoration:none;">
-            <img src="cid:${logo.cid}" width="168" height="44" alt="Parcelo UK" style="display:block;width:168px;height:auto;border:0;" />
+            <img src="cid:${logo.cid}" width="200" height="60" alt="Parcelo UK" style="display:block;width:200px;height:auto;border:0;" />
           </a>
         </td></tr>
 
@@ -164,7 +164,7 @@ export function emailLayout(input: LayoutInput): { html: string; images: InlineI
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         <tr><td align="center" style="padding:28px 24px 0;font-family:${FONT};">
-          <img src="cid:${mark.cid}" width="32" height="28" alt="" style="display:block;width:32px;height:auto;border:0;margin:0 auto 12px;" />
+          <img src="cid:${mark.cid}" width="32" height="25" alt="" style="display:block;width:32px;height:auto;border:0;margin:0 auto 12px;" />
           <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:${BRAND.text};">Parcelo &middot; Delivering across the UK</p>
           <p style="margin:0 0 14px;font-size:13px;line-height:1.6;">
             <a href="${webUrl("/track")}" class="pc-link" style="color:${BRAND.navy};text-decoration:none;font-weight:600;">Track a parcel</a>

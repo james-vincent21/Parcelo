@@ -14,7 +14,7 @@ const u = (px: number) => `${+((px * 100) / showcasePhoto.width).toFixed(3)}cqw`
 
 /** The photo carries the frosted cards; their text and icons are drawn on top. */
 const showcasePhoto = {
-  src: "/auth/courier-doorstep-rider.jpg",
+  src: "/auth/courier-doorstep-uk.jpg",
   width: 565,
   height: 460,
   /** Top-left corner of each frosted card in the photo. */

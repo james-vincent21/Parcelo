@@ -48,7 +48,7 @@ export function CourierFigure() {
           style={introDelay(RISE_DELAY_MS + RISE_MS)}
         >
           <Image
-            src="/courier-rider-4k.png"
+            src="/courier-rider-uk.png"
             alt={heroContent.courierAlt}
             width={1536}
             height={2328}

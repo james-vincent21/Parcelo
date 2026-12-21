@@ -1,4 +1,4 @@
-import { LogoMark, RegionTag } from "@/components/layout";
+import { LogoImage } from "@/components/layout";
 import { siteConfig } from "@/config/site";
 
 /**
@@ -17,19 +17,12 @@ export function IntroSplash() {
       aria-hidden="true"
       className="fixed inset-0 z-100 flex animate-intro-lift items-center justify-center overflow-hidden bg-night motion-reduce:hidden"
     >
-      {/* Soft light behind the logo, so the navy isn't flat (kept dark enough for the mark's navy ribbons to read). */}
+      {/* Soft light behind the logo, so the navy isn't flat (kept dark enough for the white wordmark to stand out). */}
       <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,var(--color-navy-800)_0%,transparent_70%)] opacity-60" />
 
       <div className="relative flex flex-col items-center px-6 text-center">
-        <div
-          className="flex animate-intro-rise items-center gap-3 sm:gap-4"
-          style={{ animationDelay: "150ms" }}
-        >
-          <LogoMark className="h-14 w-auto sm:h-20 lg:h-24" />
-          <span className="text-5xl font-extrabold tracking-[-0.03em] text-white sm:text-7xl lg:text-8xl">
-            {siteConfig.name}
-            <RegionTag className="mt-[0.12em] text-[0.3em] text-brand-500" />
-          </span>
+        <div className="animate-intro-rise" style={{ animationDelay: "150ms" }}>
+          <LogoImage tone="light" priority className="h-24 w-auto sm:h-32 lg:h-40" />
         </div>
 
         <span className="mt-5 h-0.5 w-24 origin-center animate-intro-line rounded-full bg-brand-600 sm:mt-6 sm:w-32" />

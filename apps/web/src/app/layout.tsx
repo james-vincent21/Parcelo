@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={jakarta.variable}>
+    <html lang="en-GB" className={jakarta.variable} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col font-sans">
         <a
           href="#main"
