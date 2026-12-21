@@ -82,7 +82,7 @@ export function RidersTab() {
   const onMap = online.filter((rider) => rider.location);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <Panel title={`Where riders are now · ${online.length} online`}>
         {onMap.length === 0 ? (
           <Empty>No rider is online right now.</Empty>
@@ -130,9 +130,12 @@ export function RidersTab() {
         {shown.length === 0 ? (
           <Empty>No riders here.</Empty>
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {shown.map((rider) => (
-              <li key={rider.id} className="grid gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8">
+              <li
+                key={rider.id}
+                className="grid grid-cols-1 gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8"
+              >
                 <div className="flex items-start gap-3">
                   <div className="relative">
                     <Avatar name={rider.name} image={rider.image} size={48} />
@@ -154,7 +157,7 @@ export function RidersTab() {
                     {rider.phone && (
                       <a
                         href={telHref(rider.phone)}
-                        className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700"
+                        className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-emerald-700"
                       >
                         <Phone className="size-3.5" aria-hidden="true" /> {rider.phone}
                       </a>
@@ -181,7 +184,7 @@ export function RidersTab() {
                 </div>
 
                 {/* What they're doing now */}
-                <div className="grid gap-1.5 rounded-xl bg-cool-grey p-3 text-sm text-navy-900/75">
+                <div className="grid grid-cols-1 gap-1.5 rounded-xl bg-cool-grey p-3 text-sm text-navy-900/75">
                   {rider.job ? (
                     <p className="flex items-center gap-2">
                       <Package className="size-4 text-brand-600" aria-hidden="true" />

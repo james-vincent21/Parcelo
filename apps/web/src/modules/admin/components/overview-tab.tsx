@@ -78,7 +78,7 @@ export function OverviewTab({
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {overview.waitingTooLong > 0 && (
         <button
           type="button"
@@ -102,7 +102,7 @@ export function OverviewTab({
             type="button"
             onClick={() => onOpen(tile.tab)}
             className={cn(
-              "grid gap-3 rounded-[1.5rem] bg-white p-5 text-left ring-1 ring-navy-900/8 transition-shadow hover:shadow-lg motion-safe:animate-fade-up",
+              "grid grid-cols-1 gap-3 rounded-[1.5rem] bg-white p-5 text-left ring-1 ring-navy-900/8 transition-shadow hover:shadow-lg motion-safe:animate-fade-up",
               tile.warn && "ring-2 ring-brand-500",
             )}
             style={{ animationDelay: `${i * 40}ms` }}
@@ -122,7 +122,7 @@ export function OverviewTab({
       </div>
 
       <Panel title="Parcels by status">
-        <ul className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {PARCEL_STATUSES.map((status) => (
             <li key={status} className="rounded-2xl bg-cool-grey p-3">
               <p className="text-xl font-bold text-navy-900">{overview.parcels[status]}</p>

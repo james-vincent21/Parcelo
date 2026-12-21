@@ -39,7 +39,7 @@ export function PublicTracking({ initialCode }: { initialCode?: string | null })
   };
 
   return (
-    <div className="mx-auto grid max-w-2xl gap-5">
+    <div className="mx-auto grid max-w-2xl grid-cols-1 gap-5">
       <form
         onSubmit={submit}
         className="flex gap-2 rounded-full bg-white p-1.5 shadow-lg ring-1 ring-navy-900/10"
@@ -53,12 +53,12 @@ export function PublicTracking({ initialCode }: { initialCode?: string | null })
           onChange={(event) => setCode(event.target.value)}
           placeholder="PCL-8F3K2Q"
           autoCapitalize="characters"
-          className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-5 font-mono text-lg tracking-wider text-navy-900 uppercase outline-none placeholder:text-navy-900/30"
+          className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-3.5 font-mono text-base tracking-wider text-navy-900 uppercase outline-none placeholder:text-navy-900/30 sm:px-5 sm:text-lg"
         />
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700 disabled:opacity-60 sm:px-6"
         >
           {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Search className="size-4" />}
           Track
@@ -72,10 +72,10 @@ export function PublicTracking({ initialCode }: { initialCode?: string | null })
       )}
 
       {result && (
-        <div className="grid gap-5 rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-34px_rgba(13,25,51,0.3)] ring-1 ring-navy-900/8">
+        <div className="grid grid-cols-1 gap-5 rounded-[1.75rem] bg-white p-5 shadow-[0_24px_60px_-34px_rgba(13,25,51,0.3)] ring-1 ring-navy-900/8 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-mono text-2xl font-bold tracking-wider text-navy-900">
+              <p className="font-mono text-xl font-bold tracking-wider break-all text-navy-900 sm:text-2xl">
                 {result.trackingCode}
               </p>
               <p className="text-sm text-navy-900/60">

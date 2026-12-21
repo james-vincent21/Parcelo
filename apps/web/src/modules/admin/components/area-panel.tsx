@@ -36,7 +36,7 @@ export function AreaPanel() {
 
   return (
     <Panel title="Rider search area">
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <p className="flex items-start gap-3 text-navy-900/70">
           <Radius className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
           <span>

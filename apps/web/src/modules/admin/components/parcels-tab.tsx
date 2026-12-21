@@ -110,7 +110,7 @@ export function ParcelsTab() {
       ) : shown.length === 0 ? (
         <Empty>No parcels match.</Empty>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {shown.map((parcel) => (
             <ParcelRow
               key={parcel.id}
@@ -152,7 +152,7 @@ function ParcelRow({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="grid w-full gap-2 p-4 text-left sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4"
+        className="grid w-full grid-cols-1 gap-2 p-4 text-left sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-4"
       >
         <span className="font-mono font-bold text-navy-900">{parcel.trackingCode}</span>
         <span className="min-w-0 text-sm text-navy-900/70">
@@ -228,8 +228,8 @@ function ParcelDetails({
   };
 
   return (
-    <div className="grid gap-4 border-t border-navy-900/8 p-4 lg:grid-cols-2">
-      <div className="grid content-start gap-3 text-sm">
+    <div className="grid grid-cols-1 gap-4 border-t border-navy-900/8 p-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 content-start gap-3 text-sm">
         <Stop title="Collect from" stop={parcel.pickup} />
         <Stop title="Deliver to" stop={parcel.drop} />
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-navy-900/65">
@@ -327,7 +327,7 @@ function ParcelDetails({
         ) : history.length === 0 ? (
           <p className="text-sm text-navy-900/55">Nothing recorded yet.</p>
         ) : (
-          <ol className="grid gap-1.5 text-sm">
+          <ol className="grid grid-cols-1 gap-1.5 text-sm">
             {history.map((event, i) => (
               <li
                 key={i}

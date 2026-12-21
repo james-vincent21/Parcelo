@@ -17,7 +17,7 @@ async function AdminContent() {
 
 function AdminSkeleton() {
   return (
-    <div className="grid animate-pulse gap-6" aria-hidden="true">
+    <div className="grid animate-pulse grid-cols-1 gap-6" aria-hidden="true">
       <div className="h-16 w-64 rounded-2xl bg-navy-900/10" />
       <div className="h-12 rounded-full bg-white ring-1 ring-navy-900/8" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

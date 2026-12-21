@@ -35,7 +35,7 @@ export function SupportTab() {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[22rem_1fr]">
       <Panel
         title="Inbox"
         actions={
@@ -57,14 +57,14 @@ export function SupportTab() {
         ) : data.length === 0 ? (
           <Empty>{filter === "open" ? "Inbox zero. Nice." : "No closed conversations."}</Empty>
         ) : (
-          <ul className="grid max-h-[36rem] gap-1.5 overflow-y-auto">
+          <ul className="grid max-h-[36rem] grid-cols-1 gap-1.5 overflow-y-auto">
             {data.map((t) => (
               <li key={t.id}>
                 <button
                   type="button"
                   onClick={() => setSelected(t.id)}
                   className={cn(
-                    "grid w-full gap-0.5 rounded-2xl p-3 text-left transition-colors",
+                    "grid w-full grid-cols-1 gap-0.5 rounded-2xl p-3 text-left transition-colors",
                     selected === t.id ? "bg-navy-900 text-white" : "hover:bg-cool-grey",
                   )}
                 >

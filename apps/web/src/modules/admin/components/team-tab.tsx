@@ -43,18 +43,18 @@ export function TeamTab() {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <AddAdminForm onAdded={() => void reload()} />
 
       <Panel title="Admins">
         {!data ? (
           <Loading />
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {data.admins.map((admin) => (
               <li
                 key={admin.id}
-                className="grid gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                className="grid grid-cols-1 gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-navy-900">
@@ -97,11 +97,11 @@ export function TeamTab() {
         ) : data.invites.length === 0 ? (
           <Empty>No open invitations.</Empty>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {data.invites.map((invite) => (
               <li
                 key={invite.email}
-                className="grid gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                className="grid grid-cols-1 gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-navy-900">{invite.email}</p>
@@ -161,7 +161,7 @@ function AddAdminForm({ onAdded }: { onAdded: () => void }) {
         </span>
       </p>
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label className="grid flex-1 gap-1.5 text-sm font-semibold text-navy-900">
+        <label className="grid flex-1 grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
           Email
           <input
             type="email"

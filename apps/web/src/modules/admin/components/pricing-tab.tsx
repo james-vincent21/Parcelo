@@ -60,7 +60,7 @@ export function PricingTab() {
     deliveryChargeFor({ ...draft, free: false }, "SMALL", miles * 1.609344);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <AreaPanel />
       <section
         className={cn(
@@ -110,8 +110,8 @@ export function PricingTab() {
       </section>
 
       <Panel title="Prices">
-        <form onSubmit={save} className="grid gap-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form onSubmit={save} className="grid grid-cols-1 gap-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {PARCEL_TYPES.map((type) => (
               <Money
                 key={type}
@@ -123,8 +123,8 @@ export function PricingTab() {
               />
             ))}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm font-semibold text-navy-900">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="grid grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
               Miles included in the base price
               <input
                 type="number"
@@ -191,7 +191,7 @@ function Money({
     setText(toPounds(pence));
   }
   return (
-    <label className="grid gap-1.5 text-sm font-semibold text-navy-900">
+    <label className="grid grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
       {label}
       <span className="relative">
         <span className="absolute top-1/2 left-4 -translate-y-1/2 text-navy-900/50">£</span>

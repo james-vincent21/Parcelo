@@ -76,7 +76,7 @@ export function AdminDashboard({ me }: { me: Profile }) {
   useTitleBadge(needsStaff + badge("users"));
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">

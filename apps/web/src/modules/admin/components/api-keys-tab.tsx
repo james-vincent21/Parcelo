@@ -80,7 +80,7 @@ export function ApiKeysTab() {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <NewKeyForm
         onCreated={(key) => {
           setCreated(key);
@@ -95,12 +95,12 @@ export function ApiKeysTab() {
         ) : data.length === 0 ? (
           <Empty>No one has API access yet.</Empty>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {data.map((key) => (
               <li
                 key={key.id}
                 className={cn(
-                  "grid gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center",
+                  "grid grid-cols-1 gap-3 rounded-2xl p-4 ring-1 ring-navy-900/8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center",
                   key.revokedAt && "bg-cool-grey/60 opacity-70",
                 )}
               >
@@ -224,8 +224,8 @@ function NewKeyForm({ onCreated }: { onCreated: (key: CreatedApiKey) => void }) 
           <code className="break-all">{partnerBase}</code>
         </span>
       </p>
-      <form onSubmit={submit} className="grid gap-4">
-        <fieldset className="grid gap-2 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid grid-cols-1 gap-4">
+        <fieldset className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <legend className="mb-1.5 text-sm font-semibold text-navy-900">Environment</legend>
           {MODES.map(({ id, label, hint, icon: Icon }) => (
             <label
@@ -253,8 +253,8 @@ function NewKeyForm({ onCreated }: { onCreated: (key: CreatedApiKey) => void }) 
             </label>
           ))}
         </fieldset>
-        <div className="grid gap-3 md:grid-cols-[1fr_1fr_1.4fr_auto] md:items-end">
-          <label className="grid gap-1.5 text-sm font-semibold text-navy-900">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_1.4fr_auto] md:items-end">
+          <label className="grid grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
             Account email
             <input
               type="email"
@@ -265,7 +265,7 @@ function NewKeyForm({ onCreated }: { onCreated: (key: CreatedApiKey) => void }) 
               className={field}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-semibold text-navy-900">
+          <label className="grid grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
             Name
             <input
               required
@@ -276,7 +276,7 @@ function NewKeyForm({ onCreated }: { onCreated: (key: CreatedApiKey) => void }) 
               className={field}
             />
           </label>
-          <label className="grid gap-1.5 text-sm font-semibold text-navy-900">
+          <label className="grid grid-cols-1 gap-1.5 text-sm font-semibold text-navy-900">
             <span>
               Webhook URL <span className="font-normal text-navy-900/50">(optional)</span>
             </span>
@@ -317,7 +317,7 @@ function CreatedKey({ created, onDone }: { created: CreatedApiKey; onDone: () =>
           them securely: they won&apos;t be shown again. The Client ID stays visible below.
         </span>
       </p>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <Secret label="Client ID" value={created.clientId} />
         <Secret label="Client Secret" value={created.clientSecret} />
         <Secret label="Webhook signing secret" value={created.webhookSecret} />

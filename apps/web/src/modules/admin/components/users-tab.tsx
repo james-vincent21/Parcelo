@@ -80,7 +80,7 @@ export function UsersTab({ meId }: { meId: string }) {
       ) : data.length === 0 ? (
         <Empty>No one matches.</Empty>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {data.map((user) => (
             <li
               key={user.id}
