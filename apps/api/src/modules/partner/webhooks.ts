@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from "node:crypto";
-import type { ParcelStatus } from "@parcelo/shared";
+import type { ChatMessage, ParcelStatus } from "@parcelo/shared";
 import { logger } from "../../lib/logger";
 import { prisma } from "../../lib/prisma";
-import { viewPartnerParcel, type PartnerEvent } from "./view";
+import { viewPartnerMessage, viewPartnerParcel, type PartnerEvent } from "./view";
 
 /**
- * Tells a partner's server that one of its parcels changed status (rider
- * assigned, collected, on the way, delivered, cancelled): a signed JSON POST
- * to the key's webhook URL.
+ * Tells a partner's server about one of its parcels: a status change (rider
+ * assigned, collected, on the way, delivered, cancelled) or a chat message
+ * from the rider or Parcelo staff. A signed JSON POST to the webhook URL of
+ * the credentials that booked the parcel (so test and live stay apart).
  *
  * Signature: header `Parcelo-Signature: t=<unix seconds>,v1=<hex>`, where hex
  * is HMAC-SHA256(webhook secret, `${t}.${raw body}`). The partner checks it
@@ -25,26 +26,52 @@ export function signPayload(secret: string, body: string, timestamp: number): st
   return `t=${timestamp},v1=${hex}`;
 }
 
-/** Called after every committed status change; does nothing for parcels booked on the site. */
-export async function notifyPartner(
-  parcelId: string,
-  previousStatus: ParcelStatus | null,
-): Promise<void> {
+/** The parcel and the credentials that booked it, if they want webhooks. */
+async function target(parcelId: string) {
   const row = await prisma.parcel.findUnique({
     where: { id: parcelId },
     include: { apiKey: true },
   });
   const key = row?.apiKey;
-  if (!row || !key?.webhookUrl || key.revokedAt) return;
+  if (!row || !key?.webhookUrl || key.revokedAt) return null;
+  return { row, url: key.webhookUrl, secret: key.webhookSecret };
+}
 
+/** Called after every committed status change; does nothing for parcels booked on the site. */
+export async function notifyPartner(
+  parcelId: string,
+  previousStatus: ParcelStatus | null,
+): Promise<void> {
+  const to = await target(parcelId);
+  if (!to) return;
   const event: PartnerEvent = {
     id: `evt_${randomUUID()}`,
     type: "parcel.status_changed",
     createdAt: new Date().toISOString(),
-    data: { previousStatus, parcel: await viewPartnerParcel(row) },
+    data: { previousStatus, parcel: await viewPartnerParcel(to.row) },
   };
   // Waits for the first try only (retries run later), so steps arrive in order.
-  await deliver(key.webhookUrl, key.webhookSecret, event, 0);
+  await deliver(to.url, to.secret, event, 0);
+}
+
+/**
+ * Called after every chat message. Only messages the partner didn't write
+ * itself (the rider's and staff's) are sent: its own it already has.
+ */
+export async function notifyPartnerMessage(message: ChatMessage): Promise<void> {
+  if (message.senderRole === "customer") return;
+  const to = await target(message.parcelId);
+  if (!to) return;
+  const event: PartnerEvent = {
+    id: `evt_${randomUUID()}`,
+    type: "parcel.message_created",
+    createdAt: new Date().toISOString(),
+    data: {
+      message: viewPartnerMessage(message, to.row),
+      parcel: await viewPartnerParcel(to.row),
+    },
+  };
+  await deliver(to.url, to.secret, event, 0);
 }
 
 async function deliver(

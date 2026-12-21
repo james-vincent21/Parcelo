@@ -87,10 +87,13 @@ An error has an HTTP status and a stable `code` you can branch on. The `message`
 | 403    | `API_ACCESS_SUSPENDED`                              | Parcelo suspended the account. Contact Parcelo.                                      |
 | 403    | `TEST_MODE_ONLY`                                    | That endpoint only works with test credentials.                                      |
 | 404    | `NOT_FOUND`                                         | No such parcel for these credentials.                                                |
+| 400    | `INVALID_MESSAGE`, `INVALID_AFTER`                  | Chat input is invalid, or `after` is not a message ID.                               |
 | 409    | `CONFLICT`                                          | Too late: the rider has already collected the parcel, or it has no next step.        |
+| 409    | `CHAT_CLOSED`                                       | Chat requires an assigned rider and an unfinished parcel.                            |
 | 422    | `POSTCODE_NOT_FOUND`                                | Parcelo couldn't find that postcode or area.                                         |
 | 422    | `TOO_FAR`                                           | Pickup and drop-off are more than 50 km apart. Same-day delivery is within one city. |
 | 429    | `TOO_MANY_REQUESTS`                                 | Rate limit reached.                                                                  |
+| 429    | `TOO_MANY_MESSAGES`                                 | More than 30 partner messages for this parcel in one minute.                         |
 | 503    | `GEOCODER_DOWN`, `GEOCODER_BUSY`                    | Address lookup is briefly unavailable. Retry in a few seconds.                       |
 | 500    | `INTERNAL`                                          | Something went wrong at Parcelo. Retry later.                                        |
 
@@ -318,6 +321,50 @@ curl -X POST https://www.parcelo.uk/api/partner/v1/parcels/FOODLI-1001/simulate 
 
 The response is the parcel at its new status. With live credentials the answer is `403 TEST_MODE_ONLY`: live parcels move only when a real rider does.
 
+### `GET /parcels/{ref}/messages`
+
+Reads the parcel's rider conversation, oldest first. Use `after` with a message `id` to fetch messages added since that message. Like parcel lookups, this is limited to parcels booked by these credentials and their test/live mode.
+
+```bash
+curl "https://www.parcelo.uk/api/partner/v1/parcels/FOODLI-1001/messages?after=65f00a9c8a12345678901234" \
+  -H "X-Client-Id: $PARCELO_CLIENT_ID" \
+  -H "X-Client-Secret: $PARCELO_CLIENT_SECRET"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "65f00a9c8a12345678901235",
+      "trackingCode": "PCL-7F3K92",
+      "externalRef": "FOODLI-1001",
+      "from": "sender",
+      "name": "Nani's Kitchen",
+      "body": "Please call on arrival",
+      "at": "2026-12-20T12:01:00.000Z"
+    }
+  ]
+}
+```
+
+`from` is `customer` (the receiver), `sender` (the pickup side), `rider`, or `staff`. Message objects contain no internal user IDs.
+
+### `POST /parcels/{ref}/messages`
+
+Sends a message into the parcel's existing rider chat. The message appears live in the rider app. `customer` identifies the receiver's side; `sender` identifies the pickup side, such as a kitchen. `name` is the display name shown to the rider.
+
+```bash
+curl -X POST https://www.parcelo.uk/api/partner/v1/parcels/FOODLI-1001/messages \
+  -H "X-Client-Id: $PARCELO_CLIENT_ID" \
+  -H "X-Client-Secret: $PARCELO_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{ "body": "Please call on arrival", "from": "sender", "name": "Nani\u0027s Kitchen" }'
+```
+
+The response is **`201 Created`** with a `data` message containing `id`, `trackingCode`, `externalRef`, `from`, `name`, `body`, and ISO `at`.
+
+Chat is open only while a rider is assigned and the parcel is unfinished. Messages are trimmed and must contain 1–1000 characters. Each parcel allows 30 partner messages per minute. Test parcels open chat after `/simulate` assigns the Test Rider; that rider sends a canned reply so the full round trip can be tested.
+
 ## 6. Sandbox (test mode)
 
 Test credentials (`pc_test_…` and `pcs_test_…`) work exactly like live ones, with the same endpoints, errors and webhooks, except that:
@@ -331,7 +378,7 @@ Build and test against the sandbox. When everything works, swap in your live Cli
 
 ## 7. Webhooks
 
-If your credentials have a webhook URL, Parcelo sends your server a `POST` each time one of your parcels changes status. Statuses are `ASSIGNED`, `PICKED_UP`, `IN_TRANSIT`, `DELIVERED` and `CANCELLED`, including a cancel you made yourself. Booking isn't sent: you already get the parcel in the response.
+If your credentials have a webhook URL, Parcelo sends your server a `POST` when one of your parcels changes status or receives a rider/staff chat message. Statuses are `ASSIGNED`, `PICKED_UP`, `IN_TRANSIT`, `DELIVERED` and `CANCELLED`, including a cancel you made yourself. Partner-authored chat messages and bookings aren't sent: you already get those in the API response. For Foodli, configure `https://www.foodli.uk/api/v1/webhooks/parcelo`.
 
 - The URL must be `https://`.
 - Test and live credentials each have their own webhook URL and signing secret.
@@ -355,6 +402,33 @@ Parcelo-Signature: t=1766232041,v1=3f1c…e9a2
   "data": {
     "previousStatus": "PENDING",
     "parcel": { …the full parcel object, with "status": "ASSIGNED" and the rider… }
+  }
+}
+```
+
+Rider and staff chat events use `parcel.message_created`:
+
+```json
+{
+  "id": "evt_f40f1ddd-4e14-4fc1-9aca-f0a7f36b4f11",
+  "type": "parcel.message_created",
+  "createdAt": "2026-12-20T12:02:00.000Z",
+  "data": {
+    "message": {
+      "id": "65f00a9c8a12345678901236",
+      "trackingCode": "PCL-7F3K92",
+      "externalRef": "FOODLI-1001",
+      "from": "rider",
+      "name": "Test Rider",
+      "body": "Got it, thanks! (Automatic reply from the sandbox rider.)",
+      "at": "2026-12-20T12:02:00.000Z"
+    },
+    "parcel": {
+      "trackingCode": "PCL-7F3K92",
+      "externalRef": "FOODLI-1001",
+      "status": "ASSIGNED",
+      "test": true
+    }
   }
 }
 ```

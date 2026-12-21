@@ -2,6 +2,7 @@ import { Router, type Response } from "express";
 import { PARCEL_TYPES, type ParcelType } from "@parcelo/shared";
 import { HttpError } from "../../lib/http-error";
 import { quoteParcel } from "../parcels";
+import { listOwnMessages, postOwnMessage } from "./chat";
 import { bookOnce, cancelOwn, getOwn, listOwn, simulate } from "./partner.service";
 import { requireApiKey } from "./require-api-key";
 
@@ -61,4 +62,17 @@ partnerRouter.post("/parcels/:ref/cancel", async (req, res) => {
  */
 partnerRouter.post("/parcels/:ref/simulate", async (req, res) => {
   send(res, await simulate(res.locals.partner, req.params.ref as string, req.body?.status));
+});
+
+/** GET /parcels/:ref/messages?after=: the parcel's chat with its rider, oldest first. */
+partnerRouter.get("/parcels/:ref/messages", async (req, res) => {
+  send(res, await listOwnMessages(res.locals.partner, req.params.ref as string, req.query.after));
+});
+
+/**
+ * POST /parcels/:ref/messages { body, from: "customer" | "sender", name }:
+ * writes to the rider while they have the job.
+ */
+partnerRouter.post("/parcels/:ref/messages", async (req, res) => {
+  send(res, await postOwnMessage(res.locals.partner, req.params.ref as string, req.body), 201);
 });

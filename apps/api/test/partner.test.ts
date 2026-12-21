@@ -80,7 +80,10 @@ describe("credentials", () => {
   it("nobody gets in without a Client ID and Secret staff made", async () => {
     expect((await call("/me", null)).status).toBe(401);
     const made = await newKey();
-    const wrong = { clientId: made.clientId, clientSecret: `${made.clientSecret.slice(0, -1)}x` };
+    const wrong = {
+      clientId: made.clientId,
+      clientSecret: `${made.clientSecret[0] === "x" ? "y" : "x"}${made.clientSecret.slice(1)}`,
+    };
     expect((await call("/me", wrong)).json.error.code).toBe("CREDENTIALS_INVALID");
     const unknown = { clientId: "pc_live_AAAAAAAAAAAAAAAAAAAA", clientSecret: made.clientSecret };
     expect((await call("/me", unknown)).status).toBe(401);
@@ -242,6 +245,120 @@ describe("sandbox (test credentials)", () => {
     });
     expect(result.status).toBe(403);
     expect(result.json.error.code).toBe("TEST_MODE_ONLY");
+  });
+});
+
+describe("partner chat", () => {
+  it("keeps reads inside the key's parcel ownership and mode", async () => {
+    const foodli = await newKey();
+    const other = await newKey("hi@other.test");
+    const { json } = await call("/parcels", foodli, {
+      method: "POST",
+      body: order("FD-CHAT-1"),
+    });
+    const ref = json.data.trackingCode;
+    expect((await call(`/parcels/${ref}/messages`, other)).status).toBe(404);
+    expect((await call(`/parcels/${ref}/messages`, foodli)).json.data).toEqual([]);
+  });
+
+  it("rejects messages until a rider has an active job", async () => {
+    const test = await newKey("ops@foodli.test", "TEST");
+    const { json } = await call("/parcels", test, {
+      method: "POST",
+      body: order("FD-CHAT-CLOSED"),
+    });
+    const response = await call(`/parcels/${json.data.trackingCode}/messages`, test, {
+      method: "POST",
+      body: { body: "Where are you?", from: "customer", name: "Ayesha" },
+    });
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe("CHAT_CLOSED");
+  });
+
+  it("limits messages to 30 per parcel per minute", async () => {
+    const test = await newKey("ops@foodli.test", "TEST");
+    const { json } = await call("/parcels", test, {
+      method: "POST",
+      body: order("FD-CHAT-RATE"),
+    });
+    const ref = json.data.trackingCode;
+    await call(`/parcels/${ref}/simulate`, test, { method: "POST" });
+    const send = () =>
+      call(`/parcels/${ref}/messages`, test, {
+        method: "POST",
+        body: { body: "Thanks", from: "sender", name: "Nani's Kitchen" },
+      });
+    for (let i = 0; i < 30; i++) expect((await send()).status).toBe(201);
+    const limited = await send();
+    expect(limited.status).toBe(429);
+    expect(limited.json.error.code).toBe("TOO_MANY_MESSAGES");
+  });
+
+  it("stores partner messages in chat and sends rider replies to the webhook", async () => {
+    const hook = await (async () => {
+      const received: { body: string }[] = [];
+      const listener = createServer((req, res) => {
+        let body = "";
+        req.on("data", (chunk) => (body += chunk));
+        req.on("end", () => {
+          received.push({ body });
+          res.end("ok");
+        });
+      }).listen(0);
+      await new Promise((resolve) => listener.once("listening", resolve));
+      return {
+        received,
+        url: `http://127.0.0.1:${(listener.address() as AddressInfo).port}/parcelo`,
+        close: () => new Promise((resolve) => listener.close(resolve)),
+      };
+    })();
+    try {
+      const test = await newKey("ops@foodli.test", "TEST", hook.url);
+      const { json } = await call("/parcels", test, {
+        method: "POST",
+        body: order("FD-CHAT-HOOK"),
+      });
+      const ref = json.data.trackingCode;
+      await call(`/parcels/${ref}/simulate`, test, { method: "POST" });
+      const sent = await call(`/parcels/${ref}/messages`, test, {
+        method: "POST",
+        body: { body: "Please call on arrival", from: "sender", name: "Nani's Kitchen" },
+      });
+      expect(sent.status).toBe(201);
+      expect(sent.json.data).toMatchObject({
+        trackingCode: ref,
+        externalRef: "FD-CHAT-HOOK",
+        from: "sender",
+        name: "Nani's Kitchen",
+        body: "Please call on arrival",
+      });
+      expect(sent.json.data).not.toHaveProperty("senderId");
+
+      await expect
+        .poll(
+          () =>
+            hook.received.some(({ body }) => JSON.parse(body).type === "parcel.message_created"),
+          { timeout: 5_000 },
+        )
+        .toBe(true);
+      const event = JSON.parse(
+        hook.received.find(({ body }) => JSON.parse(body).type === "parcel.message_created")!.body,
+      );
+      expect(event.type).toBe("parcel.message_created");
+      expect(event.data.message).toMatchObject({
+        trackingCode: ref,
+        from: "rider",
+        name: "Test Rider",
+      });
+      expect(event.data.parcel.test).toBe(true);
+      const listed = await call(`/parcels/${ref}/messages`, test);
+      expect(listed.json.data.map((message: { from: string }) => message.from)).toEqual([
+        "sender",
+        "rider",
+      ]);
+    } finally {
+      await hook.close();
+    }
   });
 });
 

@@ -273,7 +273,16 @@ export type ChatMessage = {
   senderName: string;
   body: string;
   at: string;
+  /**
+   * Set only on messages a partner app sent through the Partner API for its
+   * account (senderRole "customer"): who wrote it on the partner's side, the
+   * person receiving the parcel or the pickup side (a shop or kitchen).
+   */
+  partnerFrom?: PartnerChatFrom;
 };
+
+/** Who wrote a partner message: the receiver, or the pickup side. */
+export type PartnerChatFrom = "customer" | "sender";
 
 export const CHAT_MAX_LENGTH = 1000;
 

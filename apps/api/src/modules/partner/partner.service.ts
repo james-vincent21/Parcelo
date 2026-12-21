@@ -90,7 +90,7 @@ export async function bookOnce(
 }
 
 /** A parcel of these credentials, by tracking code (PCL-…) or by the partner's order number. */
-async function findOwn(caller: PartnerCaller, ref: string) {
+export async function findOwn(caller: PartnerCaller, ref: string) {
   const code = ref.trim().toUpperCase();
   const row = await prisma.parcel.findFirst({
     where: TRACKING_CODE.test(code)

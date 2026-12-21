@@ -1,4 +1,10 @@
-import { isActive, type Parcel, type ParcelStatus } from "@parcelo/shared";
+import {
+  isActive,
+  type ChatMessage,
+  type Parcel,
+  type PartnerChatFrom,
+  type ParcelStatus,
+} from "@parcelo/shared";
 import type { Parcel as ParcelRow } from "../../../generated/pg/client";
 import { env } from "../../config/env";
 import { viewParcels } from "../parcels/view";
@@ -42,10 +48,50 @@ export async function viewPartnerParcel(row: ParcelRow): Promise<PartnerParcel> 
   return (await viewPartnerParcels([row]))[0]!;
 }
 
-/** What a webhook says happened. */
-export type PartnerEvent = {
+/**
+ * A chat message as a partner sees it: who wrote it (the partner's customer
+ * or pickup side, the rider, or Parcelo staff) and the name shown, never
+ * anyone's internal user id.
+ */
+export type PartnerChatMessage = {
   id: string;
-  type: "parcel.status_changed";
-  createdAt: string;
-  data: { previousStatus: ParcelStatus | null; parcel: PartnerParcel };
+  trackingCode: string;
+  externalRef: string | null;
+  from: PartnerChatFrom | "rider" | "staff";
+  name: string;
+  body: string;
+  at: string;
 };
+
+export function viewPartnerMessage(
+  message: ChatMessage,
+  parcel: Pick<ParcelRow, "trackingCode" | "externalRef">,
+): PartnerChatMessage {
+  const from =
+    message.senderRole === "rider"
+      ? "rider"
+      : message.senderRole === "admin"
+        ? "staff"
+        : (message.partnerFrom ?? "customer");
+  return {
+    id: message.id,
+    trackingCode: parcel.trackingCode,
+    externalRef: parcel.externalRef,
+    from,
+    name: message.senderName,
+    body: message.body,
+    at: message.at,
+  };
+}
+
+/** What a webhook says happened. */
+export type PartnerEvent = { id: string; createdAt: string } & (
+  | {
+      type: "parcel.status_changed";
+      data: { previousStatus: ParcelStatus | null; parcel: PartnerParcel };
+    }
+  | {
+      type: "parcel.message_created";
+      data: { message: PartnerChatMessage; parcel: PartnerParcel };
+    }
+);

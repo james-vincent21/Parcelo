@@ -34,6 +34,7 @@ export type {
   AdminParcel,
   AdminRider,
   ChatMessage,
+  PartnerChatFrom,
   Parcel,
   ParcelRider,
   ParcelStats,

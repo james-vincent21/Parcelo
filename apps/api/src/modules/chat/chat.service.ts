@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 import {
   CHAT_MAX_LENGTH,
   PARCEL_ERROR,
@@ -9,6 +9,7 @@ import {
   type UserRole,
 } from "@parcelo/shared";
 import { HttpError } from "../../lib/http-error";
+import { logger } from "../../lib/logger";
 import { db } from "../../lib/mongo";
 import { prisma } from "../../lib/prisma";
 import { incrementWithTtl } from "../../lib/redis";
@@ -17,7 +18,8 @@ import { emitToParcel, emitToUser } from "../realtime";
 /**
  * Chat between a parcel's customer and its rider (staff can join), stored
  * in MongoDB and pushed live over Socket.IO. Open while the rider has the
- * job; readable afterwards.
+ * job; readable afterwards. A partner app (Partner API) writes into the same
+ * conversation for its account, as the customer side.
  */
 type MessageDoc = Omit<ChatMessage, "id" | "at"> & { _id: ObjectId; at: Date };
 
@@ -41,7 +43,7 @@ async function conversation(user: ChatUser, parcelId: string) {
   if (!UUID.test(parcelId)) throw HttpError.notFound("Parcel not found.");
   const parcel = await prisma.parcel.findUnique({
     where: { id: parcelId },
-    select: { customerId: true, riderId: true, status: true },
+    select: { id: true, customerId: true, riderId: true, status: true },
   });
   const allowed =
     parcel &&
@@ -59,6 +61,7 @@ function toMessage(doc: MessageDoc): ChatMessage {
     senderName: doc.senderName,
     body: doc.body,
     at: doc.at.toISOString(),
+    ...(doc.partnerFrom && { partnerFrom: doc.partnerFrom }),
   };
 }
 
@@ -124,11 +127,16 @@ export async function unreadChats(user: ChatUser): Promise<Record<string, number
   return Object.fromEntries(rows.map((row) => [row._id, row.count]));
 }
 
-export async function sendMessage(
-  user: ChatUser,
-  parcelId: string,
-  text: unknown,
-): Promise<ChatMessage> {
+/** Who a parcel's conversation is between, and whether it's open. */
+export type ChatParcel = {
+  id: string;
+  customerId: string;
+  riderId: string | null;
+  status: string;
+};
+
+/** The message, trimmed: 1 to CHAT_MAX_LENGTH characters. */
+function cleanBody(text: unknown): string {
   const body = typeof text === "string" ? text.trim() : "";
   if (!body) throw new HttpError(400, "EMPTY_MESSAGE", "Write a message first.");
   if (body.length > CHAT_MAX_LENGTH) {
@@ -138,8 +146,11 @@ export async function sendMessage(
       `Messages can be up to ${CHAT_MAX_LENGTH} characters.`,
     );
   }
+  return body;
+}
 
-  const parcel = await conversation(user, parcelId);
+/** Open while a rider has the job; 409 CHAT_CLOSED before and after. */
+export function assertChatOpen(parcel: ChatParcel): void {
   if (!parcel.riderId || !isActive(parcel.status as ParcelStatus)) {
     throw new HttpError(
       409,
@@ -149,31 +160,101 @@ export async function sendMessage(
         : "Chat opens once a rider takes the job.",
     );
   }
+}
 
-  if ((await incrementWithTtl(`chat-rate:${user.id}`, 60)) > 30) {
+/** 30 messages a minute per `who` (a person, or a partner's parcel). */
+export async function limitChatRate(who: string): Promise<void> {
+  if ((await incrementWithTtl(`chat-rate:${who}`, 60)) > 30) {
     throw new HttpError(
       429,
       "TOO_MANY_MESSAGES",
       "You're sending messages too fast. Wait a moment.",
     );
   }
+}
 
+/* Told about every message after it's stored (the Partner API's webhooks). */
+type ChatListener = (message: ChatMessage) => void;
+const listeners = new Set<ChatListener>();
+
+/** Runs `listener` after each new message. Adding the same function twice adds it once. */
+export function onChatMessage(listener: ChatListener): void {
+  listeners.add(listener);
+}
+
+export type ChatSender = Pick<ChatMessage, "senderId" | "senderRole" | "senderName"> & {
+  partnerFrom?: ChatMessage["partnerFrom"];
+};
+
+/**
+ * Stores a message the caller has checked (body, open chat, rate) and
+ * pushes it live: to the parcel room (whoever has the chat open) and both
+ * people's own rooms (so a closed chat still gets the badge). Clients drop
+ * duplicates by id.
+ */
+export async function postChatMessage(
+  parcel: ChatParcel,
+  sender: ChatSender,
+  body: string,
+): Promise<ChatMessage> {
   const doc: MessageDoc = {
     _id: new ObjectId(),
-    parcelId,
-    senderId: user.id,
-    senderRole: user.role === "rider" ? "rider" : user.role === "admin" ? "admin" : "customer",
-    senderName: user.name,
+    parcelId: parcel.id,
+    senderId: sender.senderId,
+    senderRole: sender.senderRole,
+    senderName: sender.senderName,
     body,
     at: new Date(),
+    ...(sender.partnerFrom && { partnerFrom: sender.partnerFrom }),
   };
   await messages().insertOne(doc);
 
   const message = toMessage(doc);
-  // The parcel room (whoever has the chat open) and both people's own rooms
-  // (so a closed chat still gets the badge). Clients drop duplicates by id.
-  emitToParcel(parcelId, SOCKET_EVENTS.CHAT_MESSAGE, message);
+  emitToParcel(parcel.id, SOCKET_EVENTS.CHAT_MESSAGE, message);
   emitToUser(parcel.customerId, SOCKET_EVENTS.CHAT_MESSAGE, message);
-  emitToUser(parcel.riderId, SOCKET_EVENTS.CHAT_MESSAGE, message);
+  if (parcel.riderId) emitToUser(parcel.riderId, SOCKET_EVENTS.CHAT_MESSAGE, message);
+  for (const listener of listeners) {
+    try {
+      listener(message);
+    } catch (error) {
+      logger.error({ err: error, messageId: message.id }, "Chat listener failed");
+    }
+  }
   return message;
+}
+
+/**
+ * A parcel's messages, oldest first (up to 500), for callers that checked
+ * access themselves. With `after` (a message id), only newer ones.
+ */
+export async function messagesOf(parcelId: string, after?: string): Promise<ChatMessage[]> {
+  const filter: Filter<MessageDoc> = { parcelId };
+  if (after !== undefined) {
+    if (!ObjectId.isValid(after) || after.length !== 24) {
+      throw new HttpError(400, "INVALID_AFTER", "after must be a message id.");
+    }
+    filter._id = { $gt: new ObjectId(after) };
+  }
+  const docs = await messages().find(filter).sort({ at: 1, _id: 1 }).limit(500).toArray();
+  return docs.map(toMessage);
+}
+
+export async function sendMessage(
+  user: ChatUser,
+  parcelId: string,
+  text: unknown,
+): Promise<ChatMessage> {
+  const body = cleanBody(text);
+  const parcel = await conversation(user, parcelId);
+  assertChatOpen(parcel);
+  await limitChatRate(user.id);
+  return postChatMessage(
+    parcel,
+    {
+      senderId: user.id,
+      senderRole: user.role === "rider" ? "rider" : user.role === "admin" ? "admin" : "customer",
+      senderName: user.name,
+    },
+    body,
+  );
 }

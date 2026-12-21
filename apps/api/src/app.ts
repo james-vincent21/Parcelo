@@ -11,7 +11,7 @@ import { adminRouter } from "./modules/admin";
 import { authRouter } from "./modules/auth";
 import { healthRouter } from "./modules/health";
 import { parcelsRouter, pricingRouter, trackRouter } from "./modules/parcels";
-import { partnerRouter } from "./modules/partner";
+import { partnerRouter, startPartnerChatWebhooks } from "./modules/partner";
 import { ridersRouter } from "./modules/riders";
 import { supportRouter } from "./modules/support";
 import { usersRouter } from "./modules/users";
@@ -55,6 +55,8 @@ export function createApp() {
   app.use("/api/v1/admin", adminRouter);
   // Businesses' servers, with an API key staff gave them (see modules/partner).
   app.use("/api/partner/v1", partnerRouter);
+  // Rider and staff chat messages on partner parcels go out as webhooks.
+  startPartnerChatWebhooks();
 
   app.use(notFound);
   app.use(errorHandler);
